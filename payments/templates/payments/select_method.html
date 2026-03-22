@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Select Payment Method{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-success text-white rounded-top-4 py-3">
+                    <h4 class="mb-0"><i class="bi bi-credit-card me-2"></i>Select Payment Method</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Order #{{ order.id }} - Total: <strong>${{ order.total }}</strong>
+                    </div>
+                    
+                    <!-- Mobile Money Option -->
+                    <div class="payment-option mb-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="bi bi-phone fs-2 text-success me-3"></i>
+                            <h5 class="mb-0">Mobile Money</h5>
+                        </div>
+                        <p class="text-muted mb-3">Pay using MTN or Airtel Money. You'll receive a prompt on your phone to enter your PIN.</p>
+                        
+                        <form action="{% url 'payments:mobile_money' order.id %}" method="post">
+                            {% csrf_token %}
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Select Network</label>
+                                    <select name="network" class="form-select" required>
+                                        <option value="">Choose network...</option>
+                                        <option value="MTN">MTN Rwanda</option>
+                                        <option value="AIRTEL">Airtel Rwanda</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Phone Number</label>
+                                    <input type="tel" name="phone_number" class="form-control" 
+                                           placeholder="07XXXXXXXX" required>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-success w-100 py-3">
+                                        <i class="bi bi-phone me-2"></i>Pay with Mobile Money
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <!-- Card Payment Option -->
+                    <div class="payment-option">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="bi bi-credit-card fs-2 text-primary me-3"></i>
+                            <h5 class="mb-0">Credit / Debit Card</h5>
+                        </div>
+                        <p class="text-muted mb-3">Pay securely with Visa, Mastercard, or other cards.</p>
+                        
+                        <form action="{% url 'payments:card' order.id %}" method="post" id="card-payment-form">
+                            {% csrf_token %}
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label">Cardholder Name</label>
+                                    <input type="text" name="card_name" class="form-control" 
+                                           placeholder="Name on card" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Card Number</label>
+                                    <input type="text" name="card_number" class="form-control" 
+                                           placeholder="1234 5678 9012 345" maxlength="19" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Expiry Month</label>
+                                    <input type="text" name="expiry_month" class="form-control" 
+                                           placeholder="MM" maxlength="2" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Expiry Year</label>
+                                    <input type="text" name="expiry_year" class="form-control" 
+                                           placeholder="YYYY" maxlength="4" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">CVV</label>
+                                    <input type="text" name="cvv" class="form-control" 
+                                           placeholder="123" maxlength="4" required>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary w-100 py-3">
+                                        <i class="bi bi-lock-fill me-2"></i>Pay with Card
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="text-center">
+                        <a href="{% url 'cart:detail' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Back to Cart
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Security Badges -->
+            <div class="text-center mt-4">
+                <img src="{% static 'images/flutterwave-badge.png' %}" alt="Flutterwave" height="40" class="me-3">
+                <img src="{% static 'images/mtn-money.png' %}" alt="MTN Money" height="40" class="me-3">
+                <img src="{% static 'images/airtel-money.png' %}" alt="Airtel Money" height="40">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmation</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f8;
+        }
+        .email-wrapper {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #198754, #28a745);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .order-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #198754;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .table th {
+            background-color: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid #dee2e6;
+        }
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .total {
+            font-size: 18px;
+            font-weight: bold;
+            color: #198754;
+            text-align: right;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        .button {
+            display: inline-block;
+            background-color: #198754;
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-wrapper">
+        <div class="header">
+            <h1>🎉 Order Confirmed!</h1>
+            <p>Thank you for your purchase</p>
+        </div>
+        
+        <div class="content">
+            <p>Hello <strong>{{ order.full_name|default:user.username }}</strong>,</p>
+            
+            <p>Your order has been successfully placed. We'll notify you once it ships.</p>
+            
+            <div class="order-box">
+                <p><strong>Order #{{ order.id }}</strong><br>
+                Date: {{ order.created_at|date:"F j, Y - H:i" }}<br>
+                Payment Status: 
+                <span style="color: {% if order.payment_status == 'paid' %}#198754{% else %}#ffc107{% endif %}; font-weight: bold;">
+                    {{ order.get_payment_status_display|default:"Pending" }}
+                </span>
+            </div>
+            
+            <h3>Order Summary</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Qty</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>${{ item.unit_price }}</td>
+                        <td>${{ item.line_total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div class="total">
+                Total: ${{ order.total }}
+            </div>
+            
+            {% if order.shipping_address %}
+            <h3>Shipping Address</h3>
+            <p>
+                {{ order.full_name }}<br>
+                {{ order.shipping_address|linebreaksbr }}<br>
+                Phone: {{ order.phone }}<br>
+                Email: {{ order.email }}
+            </p>
+            {% endif %}
+            
+            <div style="text-align: center;">
+                <a href="{{ site_url }}{% url 'orders:order_detail' order.id %}" class="button">
+                    View Order Details
+                </a>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© {{ year }} E-Shop. All rights reserved.</p>
+            <p style="font-size: 12px;">This is an automated message, please do not reply.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmation - Heros Technology Ltd</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f8;
+        }
+        .email-wrapper {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #198754 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .logo {
+            max-width: 120px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        .header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .greeting {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        .order-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-left: 4px solid #28a745;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 25px 0;
+        }
+        .order-box p {
+            margin: 8px 0;
+        }
+        .order-number {
+            font-size: 20px;
+            font-weight: bold;
+            color: #28a745;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+        }
+        .table th {
+            background-color: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid #dee2e6;
+            font-weight: 600;
+        }
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .total-box {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: right;
+            margin: 20px 0;
+        }
+        .total-amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #28a745;
+        }
+        .shipping-box {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 25px 0;
+        }
+        .button {
+            display: inline-block;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            padding: 14px 35px;
+            border-radius: 50px;
+            font-weight: 600;
+            margin: 25px 0;
+            transition: background-color 0.3s ease;
+        }
+        .button:hover {
+            background-color: #1e7e34;
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 13px;
+            border-top: 1px solid #e9ecef;
+        }
+        .footer-links a {
+            color: #28a745;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-paid { background: #d1fae5; color: #065f46; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        @media (max-width: 600px) {
+            .content { padding: 30px 20px; }
+            .header { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-wrapper">
+        <div class="header">
+            <h1>🎉 Order Confirmed!</h1>
+            <p>Thank you for shopping with Heros Technology Ltd</p>
+        </div>
+        
+        <div class="content">
+            <div class="greeting">
+                Hello <strong>{{ order.full_name|default:user.username }}</strong>,
+            </div>
+            
+            <p>Your order has been successfully placed and is now being processed. We'll notify you once it ships.</p>
+            
+            <div class="order-box">
+                <p><strong class="order-number">Order #{{ order.id }}</strong></p>
+                <p><strong>Date:</strong> {{ order.created_at|date:"F j, Y - H:i" }}</p>
+                <p><strong>Payment Status:</strong> 
+                    <span class="status-badge {% if order.payment_status == 'paid' %}status-paid{% else %}status-pending{% endif %}">
+                        {{ order.get_payment_status_display|default:"Pending" }}
+                    </span>
+                </p>
+                <p><strong>Order Status:</strong> 
+                    <span class="status-badge status-pending">{{ order.get_status_display }}</span>
+                </p>
+            </div>
+            
+            <h3 style="color: #333; margin-bottom: 15px;">Order Summary</h3>
+            <table class="table">
+                <thead>
+                    <tr style="background-color: #f8f9fa;">
+                        <th>Product</th>
+                        <th style="text-align: center;">Qty</th>
+                        <th style="text-align: right;">Price</th>
+                        <th style="text-align: right;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr>
+                        <td style="color: #333;">{{ item.product_name }}</td>
+                        <td style="text-align: center;">{{ item.quantity }}</td>
+                        <td style="text-align: right;">${{ item.unit_price }}</td>
+                        <td style="text-align: right; font-weight: 500;">${{ item.line_total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div class="total-box">
+                <div style="font-size: 16px; color: #666;">Subtotal: ${{ order.total }}</div>
+                <div style="font-size: 16px; color: #666;">Shipping: Free</div>
+                <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #dee2e6;">
+                    <strong style="font-size: 18px;">Total: </strong>
+                    <span class="total-amount">${{ order.total }}</span>
+                </div>
+            </div>
+            
+            {% if order.shipping_address %}
+            <div class="shipping-box">
+                <h3 style="margin: 0 0 15px 0; color: #333;">📦 Shipping Address</h3>
+                <p style="margin: 0 0 5px 0;"><strong>{{ order.full_name }}</strong></p>
+                <p style="margin: 0 0 5px 0;">{{ order.shipping_address|linebreaksbr }}</p>
+                <p style="margin: 0 0 5px 0;"><strong>Phone:</strong> {{ order.phone }}</p>
+                <p style="margin: 0;"><strong>Email:</strong> {{ order.email }}</p>
+            </div>
+            {% endif %}
+            
+            <div style="text-align: center;">
+                <a href="{{ site_url }}{% url 'orders:order_detail' order.id %}" class="button">
+                    📋 View Order Details
+                </a>
+            </div>
+            
+            <p style="text-align: center; font-size: 13px; color: #6c757d; margin-top: 25px;">
+                Need help? Contact us at <a href="mailto:{{ company_email }}" style="color: #28a745;">{{ company_email }}</a> or call {{ company_phone }}
+            </p>
+        </div>
+        
+        <div class="footer">
+            <div class="footer-links">
+                <a href="{{ site_url }}">Home</a> •
+                <a href="{{ site_url }}{% url 'pages:about' %}">About Us</a> •
+                <a href="{{ site_url }}{% url 'pages:contact' %}">Contact</a>
+            </div>
+            <p style="margin: 15px 0 0 0;">
+                &copy; {{ year }} <strong>Heros Technology Ltd</strong>. All rights reserved.<br>
+                Kigali, Rwanda | {{ company_email }} | {{ company_phone }}
+            </p>
+            <p style="font-size: 11px; margin-top: 15px; color: #adb5bd;">
+                This is an automated message, please do not reply directly to this email.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

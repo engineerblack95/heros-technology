@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Confirmation - Order #{{ order.id }}</title>
+    <style>
+        /* Reset styles */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f4f6f8;
+            color: #333333;
+        }
+        
+        /* Container */
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        /* Header */
+        .email-header {
+            background: linear-gradient(135deg, #198754, #28a745);
+            color: #ffffff;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .email-header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        .email-header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        /* Content */
+        .email-content {
+            padding: 40px 30px;
+        }
+        
+        /* Success Badge */
+        .success-badge {
+            background-color: #d1fae5;
+            color: #0f6d45;
+            padding: 12px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+        
+        .success-badge i {
+            margin-right: 8px;
+        }
+        
+        /* Greeting */
+        .greeting {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        
+        .greeting strong {
+            color: #198754;
+        }
+        
+        /* Info Box */
+        .info-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #198754;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 25px 0;
+        }
+        
+        .info-box table {
+            width: 100%;
+        }
+        
+        .info-box td {
+            padding: 8px 0;
+        }
+        
+        .info-box .label {
+            color: #6c757d;
+            width: 40%;
+        }
+        
+        .info-box .value {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        /* Divider */
+        .divider {
+            height: 1px;
+            background-color: #e9ecef;
+            margin: 25px 0;
+        }
+        
+        /* Order Items Table */
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .items-table th {
+            text-align: left;
+            padding: 12px 0;
+            border-bottom: 2px solid #e9ecef;
+            color: #6c757d;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .items-table td {
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .items-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .item-name {
+            font-weight: 500;
+        }
+        
+        .item-qty {
+            color: #6c757d;
+        }
+        
+        .item-price {
+            font-weight: 600;
+            color: #198754;
+        }
+        
+        /* Total Section */
+        .total-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .total-row.grand-total {
+            font-size: 18px;
+            font-weight: 700;
+            color: #198754;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #e9ecef;
+        }
+        
+        /* Shipping Address */
+        .shipping-box {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .shipping-box h3 {
+            margin: 0 0 15px;
+            font-size: 16px;
+            color: #6c757d;
+        }
+        
+        .shipping-box p {
+            margin: 5px 0;
+            line-height: 1.6;
+        }
+        
+        /* Button */
+        .button {
+            display: inline-block;
+            background-color: #198754;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 14px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+        
+        .button:hover {
+            background-color: #157347;
+        }
+        
+        /* Footer */
+        .email-footer {
+            background-color: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
+        .social-links {
+            margin: 20px 0;
+        }
+        
+        .social-links a {
+            display: inline-block;
+            margin: 0 8px;
+            color: #6c757d;
+            text-decoration: none;
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .email-content {
+                padding: 30px 20px;
+            }
+            
+            .info-box td {
+                display: block;
+                width: 100%;
+                padding: 4px 0;
+            }
+            
+            .items-table {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div style="padding: 20px; background-color: #f4f6f8;">
+        <div class="email-container">
+            <!-- Header -->
+            <div class="email-header">
+                <h1>🎉 Payment Confirmed!</h1>
+                <p>Your order has been successfully processed</p>
+            </div>
+            
+            <!-- Content -->
+            <div class="email-content">
+                <!-- Success Badge -->
+                <div class="success-badge">
+                    <i>✅</i> Payment Successful
+                </div>
+                
+                <!-- Greeting -->
+                <div class="greeting">
+                    Hello <strong>{{ order.full_name|default:order.user.username }}</strong>,
+                </div>
+                
+                <p style="margin-bottom: 25px;">
+                    Thank you for your purchase! We're pleased to confirm that your payment has been 
+                    successfully processed. Your order is now being prepared for shipment.
+                </p>
+                
+                <!-- Order Information -->
+                <div class="info-box">
+                    <table>
+                        <tr>
+                            <td class="label">Order Number:</td>
+                            <td class="value">#{{ order.id }}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Transaction Reference:</td>
+                            <td class="value">{{ order.flutterwave_tx_ref|default:order.transaction_id }}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Payment Method:</td>
+                            <td class="value">
+                                {% if order.payment_method == 'mobile_money' %}
+                                    Mobile Money
+                                {% elif order.payment_method == 'card' %}
+                                    Credit/Debit Card
+                                {% else %}
+                                    Bank Transfer
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="label">Payment Date:</td>
+                            <td class="value">{{ order.payment_date|date:"F j, Y - H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Order Status:</td>
+                            <td class="value">
+                                <span style="color: #198754;">{{ order.get_status_display }}</span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <!-- Order Items -->
+                <h3 style="margin: 30px 0 15px; color: #333;">Order Items</h3>
+                
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th style="text-align: center;">Qty</th>
+                            <th style="text-align: right;">Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items.all %}
+                        <tr>
+                            <td>
+                                <span class="item-name">{{ item.product_name }}</span>
+                            </td>
+                            <td style="text-align: center;">
+                                <span class="item-qty">{{ item.quantity }}</span>
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="item-price">${{ item.line_total }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                <!-- Total -->
+                <div class="total-section">
+                    <div class="total-row">
+                        <span>Subtotal:</span>
+                        <span>${{ order.total }}</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Shipping:</span>
+                        <span>Free</span>
+                    </div>
+                    <div class="total-row grand-total">
+                        <span>Total Paid:</span>
+                        <span>${{ order.total }}</span>
+                    </div>
+                </div>
+                
+                <!-- Shipping Information -->
+                {% if order.shipping_address %}
+                <div class="shipping-box">
+                    <h3>📦 Shipping Information</h3>
+                    <p><strong>{{ order.full_name }}</strong></p>
+                    <p>{{ order.shipping_address|linebreaksbr }}</p>
+                    <p><strong>Phone:</strong> {{ order.phone }}</p>
+                    <p><strong>Email:</strong> {{ order.email }}</p>
+                </div>
+                {% endif %}
+                
+                <!-- Track Order Button -->
+                <div style="text-align: center;">
+                    <a href="{{ site_url }}{% url 'orders:order_detail' order.id %}" class="button">
+                        Track Your Order
+                    </a>
+                </div>
+                
+                <p style="margin-top: 30px; font-size: 14px; color: #6c757d;">
+                    You'll receive another email when your order ships. If you have any questions, 
+                    please contact our support team.
+                </p>
+            </div>
+            
+            <!-- Footer -->
+            <div class="email-footer">
+                <div class="social-links">
+                    <a href="#">Facebook</a> • 
+                    <a href="#">Twitter</a> • 
+                    <a href="#">Instagram</a>
+                </div>
+                <p style="margin: 10px 0;">
+                    <strong>E-Shop</strong><br>
+                    Your trusted online store
+                </p>
+                <p style="margin: 5px 0; font-size: 12px;">
+                    © {% now "Y" %} E-Shop. All rights reserved.<br>
+                    This is an automated message, please do not reply.
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

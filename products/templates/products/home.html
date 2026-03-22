@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container my-5">
+
+  <!-- 🔍 Search & Category Filter -->
+  <div class="row align-items-center mb-4 g-3">
+    <div class="col-12 col-md-8">
+      <form method="get" class="d-flex shadow-sm rounded-pill overflow-hidden bg-white">
+        <input
+          type="text"
+          name="q"
+          value="{{ query|default:'' }}"
+          placeholder="🔍 Search for amazing products..."
+          class="form-control border-0 px-3 py-2"
+        >
+        <button class="btn btn-success px-4 fw-semibold">Search</button>
+      </form>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <form method="get" class="shadow-sm rounded-pill overflow-hidden bg-white">
+        <select
+          name="category"
+          class="form-select border-0 ps-3 py-2"
+          onchange="this.form.submit()"
+        >
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if cat.slug == selected_category %}selected{% endif %}>
+              {{ cat.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+  </div>
+
+  <!-- 🛍️ Product Grid -->
+  <div class="row g-4">
+    {% for product in products %}
+      {% if product.is_available %}
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex">
+          <div class="card border-0 shadow-sm rounded-4 overflow-hidden product-card w-100 position-relative flex-fill">
+
+            <!-- 🖼️ Product Image -->
+            {% if product.image_url %}
+              <img src="{{ product.image_url }}" alt="{{ product.name }}" class="card-img-top product-thumb">
+            {% else %}
+              <img src="{% static 'images/no-image.png' %}" alt="No image available" class="card-img-top product-thumb">
+            {% endif %}
+
+            <!-- 💰 Price Badge -->
+            <span class="badge bg-success position-absolute top-0 end-0 m-2 px-3 py-2 shadow-sm">
+              ${{ product.price }}
+            </span>
+
+            <!-- 🧾 Product Details -->
+            <div class="card-body text-center d-flex flex-column justify-content-between">
+              <div>
+                <h6 class="fw-semibold text-truncate mb-1">{{ product.name }}</h6>
+                <p class="text-muted small mb-2">{{ product.category.name }}</p>
+              </div>
+
+              <!-- ✅ Updated Detail Link -->
+              <a href="{% url 'products:product_detail' id=product.id %}" class="btn btn-outline-success rounded-pill w-100 fw-semibold mt-2">
+                🛒 View Details
+              </a>
+            </div>
+
+          </div>
+        </div>
+      {% endif %}
+    {% empty %}
+      <div class="text-center py-5">
+        <i class="bi bi-emoji-frown text-secondary" style="font-size: 2rem;"></i>
+        <p class="mt-2 fs-5 text-muted">No products found 😢</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- 🌟 Modern Responsive Styles -->
+<style>
+  /* 🪄 Product Card */
+  .product-card {
+    transition: all 0.35s ease;
+    background-color: #fff;
+  }
+  .product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+  }
+
+  /* 🖼️ Product Image */
+  .product-thumb {
+    height: 220px;
+    width: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+  .product-card:hover .product-thumb {
+    transform: scale(1.05);
+  }
+
+  /* 🏷️ Price Badge */
+  .badge {
+    font-size: 0.9rem;
+    border-radius: 10px;
+  }
+
+  /* 🛒 Buttons */
+  .btn-outline-success {
+    border: 1px solid #198754;
+    transition: all 0.3s ease;
+  }
+  .btn-outline-success:hover {
+    background-color: #198754;
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  /* 🔍 Search Field */
+  input[name="q"]:focus {
+    outline: none;
+    box-shadow: 0 0 6px rgba(25, 135, 84, 0.3);
+  }
+
+  /* Dropdown Focus */
+  select[name="category"]:focus {
+    box-shadow: 0 0 6px rgba(25, 135, 84, 0.3);
+  }
+
+  /* 📱 Mobile Tweaks */
+  @media (max-width: 767px) {
+    .form-control, .form-select {
+      font-size: 0.95rem;
+    }
+    .product-thumb {
+      height: 180px;
+    }
+    .btn-outline-success {
+      font-size: 0.9rem;
+      padding: 0.4rem 0.8rem;
+    }
+    .row.g-4 > div {
+      padding-left: 0.6rem;
+      padding-right: 0.6rem;
+    }
+  }
+</style>
+{% endblock %}

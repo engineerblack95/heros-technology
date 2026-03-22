@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Application Status - Heros Technology Ltd{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-{% if supplier.status == 'approved' %}success{% elif supplier.status == 'pending' %}warning{% elif supplier.status == 'rejected' %}danger{% else %}secondary{% endif %} text-white rounded-top-4 py-3">
+                    <h4 class="mb-0">
+                        <i class="bi bi-{% if supplier.status == 'approved' %}check-circle{% elif supplier.status == 'pending' %}clock-history{% elif supplier.status == 'rejected' %}x-circle{% else %}exclamation-circle{% endif %} me-2"></i>
+                        Application Status: {{ supplier.get_status_display }}
+                    </h4>
+                </div>
+                <div class="card-body p-4 text-center">
+                    {% if supplier.status == 'pending' %}
+                        <div class="mb-4">
+                            <i class="bi bi-hourglass-split" style="font-size: 4rem; color: #ffc107;"></i>
+                        </div>
+                        <h5>Your application is under review</h5>
+                        <p class="text-muted">We're reviewing your application. This usually takes 2-3 business days.</p>
+                        <div class="alert alert-info mt-3">
+                            <i class="bi bi-envelope me-2"></i>
+                            We'll notify you via email once your application is reviewed.
+                        </div>
+                    {% elif supplier.status == 'approved' %}
+                        <div class="mb-4">
+                            <i class="bi bi-check-circle-fill" style="font-size: 4rem; color: #28a745;"></i>
+                        </div>
+                        <h5>Congratulations! Your application has been approved!</h5>
+                        <p class="text-muted">You can now start selling your products on Heros Technology Ltd.</p>
+                        <div class="mt-4">
+                            <a href="{% url 'suppliers:dashboard' %}" class="btn btn-success btn-lg">
+                                <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+                            </a>
+                        </div>
+                    {% elif supplier.status == 'rejected' %}
+                        <div class="mb-4">
+                            <i class="bi bi-x-circle-fill" style="font-size: 4rem; color: #dc3545;"></i>
+                        </div>
+                        <h5>Application Not Approved</h5>
+                        <p class="text-muted">We're sorry, but your application was not approved at this time.</p>
+                        {% if supplier.rejection_reason %}
+                            <div class="alert alert-danger mt-3">
+                                <strong>Reason:</strong> {{ supplier.rejection_reason }}
+                            </div>
+                        {% endif %}
+                        <div class="mt-4">
+                            <a href="{% url 'suppliers:apply' %}" class="btn btn-outline-primary">
+                                <i class="bi bi-arrow-repeat me-2"></i>Reapply
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="mb-4">
+                            <i class="bi bi-exclamation-triangle-fill" style="font-size: 4rem; color: #6c757d;"></i>
+                        </div>
+                        <h5>Account Status: {{ supplier.get_status_display }}</h5>
+                        <p class="text-muted">Please contact support for more information.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

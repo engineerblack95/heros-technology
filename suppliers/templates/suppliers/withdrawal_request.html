@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Request Withdrawal - Heros Technology Ltd{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-success text-white rounded-top-4 py-3">
+                    <h4 class="mb-0"><i class="bi bi-cash-stack me-2"></i>Request Withdrawal</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-info mb-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-wallet2 me-2"></i>Available Balance:</span>
+                            <span class="fw-bold fs-4 text-success">${{ balance|floatformat:2 }}</span>
+                        </div>
+                        <hr>
+                        <small>Minimum withdrawal amount: <strong>$10.00</strong></small>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Amount *</label>
+                            {{ form.amount }}
+                            {% if form.amount.errors %}
+                                <div class="text-danger small">{{ form.amount.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Payment Method *</label>
+                            {{ form.payment_method }}
+                            {% if form.payment_method.errors %}
+                                <div class="text-danger small">{{ form.payment_method.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Account Details *</label>
+                            {{ form.account_details }}
+                            <small class="text-muted">
+                                For Bank Transfer: Account number, bank name, account holder name<br>
+                                For Mobile Money: Phone number (MTN or Airtel)<br>
+                                For PayPal: PayPal email address
+                            </small>
+                            {% if form.account_details.errors %}
+                                <div class="text-danger small">{{ form.account_details.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Important:</strong> Withdrawals are processed within 3-5 business days. A processing fee of $0.50 applies.
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'suppliers:withdrawals' %}" class="btn btn-outline-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-lg me-2"></i>Request Withdrawal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

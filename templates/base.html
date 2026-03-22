@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Heros Technology Ltd{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- ✅ Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  
+  <!-- ✅ Custom CSS -->
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+  
+  <style>
+    /* Navbar Styles - Updated with #1a1a2e */
+    .navbar {
+      background: linear-gradient(135deg, #1a1a2e 0%, #198754 50%, #28a745 100%);
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1030;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .navbar.scrolled {
+      background: linear-gradient(135deg, #0f0f1a 0%, #157347 50%, #1e7e34 100%);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .navbar-brand, .navbar .nav-link {
+      color: #fff !important;
+      transition: all 0.3s ease;
+    }
+    
+    .navbar .nav-link:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      transform: translateY(-2px);
+    }
+    
+    /* Logo Styles */
+    .navbar-brand img {
+      transition: transform 0.3s ease;
+    }
+    
+    .navbar-brand:hover img {
+      transform: scale(1.05);
+    }
+    
+    .navbar-brand span {
+      font-size: 1.2rem;
+      letter-spacing: 0.5px;
+    }
+    
+    /* Search bar */
+    .navbar .search-form {
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+    
+    .navbar .search-input {
+      border-radius: 20px;
+      padding: 5px 12px 5px 36px;
+      border: none;
+      outline: none;
+      width: 200px;
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.9);
+    }
+    
+    .navbar .search-input:focus {
+      width: 240px;
+      background: #ffffff;
+      box-shadow: 0 0 0 2px #28a745 inset;
+    }
+    
+    .navbar .search-icon {
+      position: absolute;
+      top: 7px;
+      left: 10px;
+      color: #6c757d;
+    }
+    
+    /* Cart Badge */
+    .cart-badge {
+      position: absolute;
+      top: -5px;
+      right: -10px;
+      font-size: 0.6rem;
+      padding: 0.25rem 0.5rem;
+      background-color: #dc3545;
+      color: white;
+      border-radius: 50%;
+      min-width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    /* Footer Styles */
+    .main-footer {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #ffffff;
+      padding: 60px 0 30px 0;
+      margin-top: 80px;
+      position: relative;
+      bottom: 0;
+      width: 100%;
+    }
+    
+    .footer-widget {
+      margin-bottom: 30px;
+    }
+    
+    .footer-widget h5 {
+      color: #28a745;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 25px;
+      position: relative;
+      padding-bottom: 10px;
+    }
+    
+    .footer-widget h5:after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 50px;
+      height: 2px;
+      background: #28a745;
+    }
+    
+    .footer-links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .footer-links li {
+      margin-bottom: 12px;
+    }
+    
+    .footer-links li a {
+      color: #adb5bd;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: inline-block;
+    }
+    
+    .footer-links li a:hover {
+      color: #28a745;
+      transform: translateX(5px);
+    }
+    
+    .social-links {
+      margin-top: 20px;
+    }
+    
+    .social-links a {
+      display: inline-block;
+      width: 36px;
+      height: 36px;
+      background: rgba(255,255,255,0.1);
+      color: #ffffff;
+      text-align: center;
+      line-height: 36px;
+      border-radius: 50%;
+      margin-right: 10px;
+      transition: all 0.3s ease;
+    }
+    
+    .social-links a:hover {
+      background: #28a745;
+      transform: translateY(-3px);
+    }
+    
+    .footer-bottom {
+      background: rgba(0,0,0,0.2);
+      padding: 20px 0;
+      margin-top: 40px;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .footer-bottom p {
+      margin: 0;
+      color: #adb5bd;
+      font-size: 14px;
+    }
+    
+    .footer-bottom a {
+      color: #28a745;
+      text-decoration: none;
+    }
+    
+    .footer-bottom a:hover {
+      text-decoration: underline;
+    }
+    
+    .payment-methods {
+      margin-top: 20px;
+    }
+    
+    .payment-methods img {
+      height: 30px;
+      margin-right: 10px;
+      filter: brightness(0.8);
+      transition: filter 0.3s ease;
+    }
+    
+    .payment-methods img:hover {
+      filter: brightness(1);
+    }
+    
+    .newsletter-form .form-control {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #ffffff;
+    }
+    
+    .newsletter-form .form-control:focus {
+      background: rgba(255,255,255,0.15);
+      border-color: #28a745;
+      box-shadow: none;
+    }
+    
+    .newsletter-form .btn {
+      background: #28a745;
+      border: none;
+      margin-top: 10px;
+    }
+    
+    .newsletter-form .btn:hover {
+      background: #1e7e34;
+    }
+    
+    /* WhatsApp Floating Button */
+    .whatsapp-float {
+      position: fixed;
+      bottom: 85px;
+      right: 20px;
+      background-color: #25d366;
+      color: #fff;
+      border-radius: 50%;
+      padding: 14px;
+      font-size: 28px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      z-index: 1050;
+      transition: transform 0.2s ease-in-out;
+    }
+    
+    .whatsapp-float:hover {
+      transform: scale(1.1);
+      background-color: #1ebe5d;
+      text-decoration: none;
+    }
+    
+    /* Ensure content doesn't overlap footer */
+    .content-wrap {
+      min-height: calc(100vh - 450px);
+    }
+    
+    /* Layout */
+    body {
+      padding-top: 80px;
+      background: #f4f6f8;
+      font-family: "Inter", sans-serif;
+    }
+    
+    /* Supplier Badge */
+    .supplier-badge {
+      background-color: #ffc107;
+      color: #000;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: bold;
+      margin-left: 8px;
+    }
+    
+    @media (max-width: 768px) {
+      .main-footer {
+        padding: 40px 0 20px 0;
+      }
+      .footer-widget {
+        text-align: center;
+      }
+      .footer-widget h5:after {
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      .social-links {
+        text-align: center;
+      }
+      .navbar-brand span {
+        font-size: 0.9rem;
+      }
+      .navbar-brand img {
+        height: 50px !important;
+      }
+      .whatsapp-float {
+        bottom: 75px;
+        right: 15px;
+        padding: 12px;
+        font-size: 24px;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      .navbar-brand img {
+        height: 45px !important;
+      }
+      .navbar-brand span {
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ✅ Navbar with Updated Gradient -->
+  <nav class="navbar navbar-expand-lg shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'products:home' %}">
+        {% load static %}
+        <img src="{% static 'images/heros-image.png' %}" alt="Heros Technology Ltd" height="70" class="d-inline-block align-top me-3" style="height: 70px; width: auto;">
+        <div class="d-flex flex-column">
+          <span class="fw-bold" style="color: #fff; font-size: 1.3rem;">Heros Technology Ltd</span>
+          <small style="color: rgba(255,255,255,0.8); font-size: 0.7rem;">Quality & Excellence</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-center">
+
+          <!-- ✅ Search -->
+          <li class="nav-item ms-3">
+            <form action="{% url 'products:search' %}" method="get" class="search-form">
+              <i class="bi bi-search search-icon"></i>
+              <input type="text" name="q" placeholder="Search products..." class="search-input" value="{{ request.GET.q|default:'' }}">
+            </form>
+          </li>
+
+          <!-- 🛒 CART LINK -->
+          <li class="nav-item ms-3">
+            <a class="nav-link position-relative" href="{% url 'cart:detail' %}" title="View Cart">
+              <i class="bi bi-cart3 fs-5"></i>
+              <span class="cart-badge" id="cart-count-badge" style="{% if not cart_item_count or cart_item_count == 0 %}display: none;{% endif %}">
+                {{ cart_item_count|default:0 }}
+              </span>
+            </a>
+          </li>
+
+          <!-- ✅ ADMIN DASHBOARD LINK - Only visible to staff users -->
+          {% if request.user.is_staff %}
+          <li class="nav-item ms-3">
+            <a class="nav-link" href="{% url 'orders:admin_dashboard' %}" title="Admin Dashboard">
+              <i class="bi bi-speedometer2 fs-5"></i>
+              <span class="d-none d-lg-inline ms-1">Admin</span>
+            </a>
+          </li>
+          {% endif %}
+          
+          <!-- ✅ User Menu -->
+          {% if request.user.is_authenticated %}
+          <li class="nav-item dropdown ms-3">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+              {% if request.user.profile.profile_picture %}
+                <img src="{{ request.user.profile.profile_picture.url }}" alt="User Avatar" class="rounded-circle me-2" width="32" height="32" style="object-fit: cover;">
+              {% else %}
+                <img src="https://ui-avatars.com/api/?name={{ request.user.username }}&background=198754&color=fff&size=32"
+                     alt="User Avatar" class="rounded-circle me-2" width="32" height="32">
+              {% endif %}
+              {{ request.user.username|truncatechars:10 }}
+              {% if request.user.supplier_profile and request.user.supplier_profile.status == 'approved' %}
+                <span class="supplier-badge">Supplier</span>
+              {% endif %}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+              <!-- ✅ Admin Dashboard also in dropdown (alternative) -->
+              {% if request.user.is_staff %}
+              <li>
+                <a class="dropdown-item text-success fw-bold" href="{% url 'orders:admin_dashboard' %}">
+                  <i class="bi bi-speedometer2 me-2"></i>Admin Dashboard
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              {% endif %}
+              
+              <!-- ✅ Supplier Links -->
+              {% if request.user.supplier_profile %}
+                {% if request.user.supplier_profile.status == 'approved' %}
+                  <li>
+                    <a class="dropdown-item text-warning fw-bold" href="{% url 'suppliers:dashboard' %}">
+                      <i class="bi bi-shop me-2"></i>Supplier Dashboard
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="{% url 'suppliers:products' %}">
+                      <i class="bi bi-box me-2"></i>My Products
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="{% url 'suppliers:orders' %}">
+                      <i class="bi bi-truck me-2"></i>Supplier Orders
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="{% url 'suppliers:withdrawals' %}">
+                      <i class="bi bi-cash-stack me-2"></i>Withdrawals
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="{% url 'suppliers:analytics' %}">
+                      <i class="bi bi-graph-up me-2"></i>Analytics
+                    </a>
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                {% elif request.user.supplier_profile.status == 'pending' %}
+                  <li>
+                    <a class="dropdown-item text-warning" href="{% url 'suppliers:application_status' %}">
+                      <i class="bi bi-clock-history me-2"></i>Application Status
+                    </a>
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                {% elif request.user.supplier_profile.status == 'rejected' %}
+                  <li>
+                    <a class="dropdown-item text-danger" href="{% url 'suppliers:apply' %}">
+                      <i class="bi bi-shop me-2"></i>Reapply as Supplier
+                    </a>
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                {% endif %}
+              {% else %}
+                <li>
+                  <a class="dropdown-item" href="{% url 'suppliers:apply' %}">
+                    <i class="bi bi-shop me-2"></i>Become a Supplier
+                  </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+              {% endif %}
+              
+              <li><a class="dropdown-item" href="{% url 'accounts:dashboard' %}"><i class="bi bi-speedometer2 me-2"></i>My Dashboard</a></li>
+              <li><a class="dropdown-item" href="{% url 'orders:my_orders' %}"><i class="bi bi-box me-2"></i>My Orders</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'pages:about' %}"><i class="bi bi-info-circle me-2"></i>About</a></li>
+              <li><a class="dropdown-item" href="{% url 'pages:faq' %}"><i class="bi bi-question-circle me-2"></i>FAQ</a></li>
+              <li><a class="dropdown-item" href="{% url 'pages:contact' %}"><i class="bi bi-envelope me-2"></i>Contact</a></li>
+              <li><a class="dropdown-item" href="{% url 'orders:track_order' %}"><i class="bi bi-truck me-2"></i>Track Order</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+            </ul>
+          </li>
+          {% else %}
+          <li class="nav-item ms-3"><a class="nav-link" href="{% url 'accounts:signup' %}"><i class="bi bi-person-plus me-1"></i>Sign Up</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'accounts:otp_request' %}"><i class="bi bi-key me-1"></i>Login</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ✅ Messages/Alerts -->
+  {% if messages %}
+    <div class="container mt-3">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- ✅ Content -->
+  <div class="content-wrap container">
+    {% block content %}
+    {% endblock %}
+  </div>
+
+  <!-- ✅ Professional Footer -->
+  <footer class="main-footer">
+    <div class="container">
+      <div class="row">
+        <!-- Company Info -->
+        <div class="col-lg-4 col-md-6 footer-widget">
+          <h5>Heros Technology Ltd</h5>
+          <p class="text-muted mb-3">Your trusted partner for quality products and exceptional service. We deliver excellence with every purchase.</p>
+          <div class="social-links">
+            <a href="#"><i class="bi bi-facebook"></i></a>
+            <a href="#"><i class="bi bi-twitter-x"></i></a>
+            <a href="#"><i class="bi bi-instagram"></i></a>
+            <a href="#"><i class="bi bi-linkedin"></i></a>
+            <a href="#"><i class="bi bi-youtube"></i></a>
+          </div>
+        </div>
+        
+        <!-- Quick Links -->
+        <div class="col-lg-2 col-md-6 footer-widget">
+          <h5>Quick Links</h5>
+          <ul class="footer-links">
+            <li><a href="{% url 'products:home' %}"><i class="bi bi-chevron-right me-1"></i> Home</a></li>
+            <li><a href="{% url 'products:home' %}"><i class="bi bi-chevron-right me-1"></i> Shop</a></li>
+            <li><a href="{% url 'pages:about' %}"><i class="bi bi-chevron-right me-1"></i> About Us</a></li>
+            <li><a href="{% url 'pages:contact' %}"><i class="bi bi-chevron-right me-1"></i> Contact</a></li>
+            <li><a href="{% url 'pages:faq' %}"><i class="bi bi-chevron-right me-1"></i> FAQ</a></li>
+          </ul>
+        </div>
+        
+        <!-- Customer Service -->
+        <div class="col-lg-2 col-md-6 footer-widget">
+          <h5>Customer Service</h5>
+          <ul class="footer-links">
+            <li><a href="#"><i class="bi bi-chevron-right me-1"></i> Shipping Info</a></li>
+            <li><a href="#"><i class="bi bi-chevron-right me-1"></i> Returns Policy</a></li>
+            <li><a href="#"><i class="bi bi-chevron-right me-1"></i> Payment Methods</a></li>
+            <li><a href="#"><i class="bi bi-chevron-right me-1"></i> Privacy Policy</a></li>
+            <li><a href="#"><i class="bi bi-chevron-right me-1"></i> Terms & Conditions</a></li>
+          </ul>
+        </div>
+        
+        <!-- Contact Info & Newsletter -->
+        <div class="col-lg-4 col-md-6 footer-widget">
+          <h5>Get In Touch</h5>
+          <ul class="footer-links">
+            <li><i class="bi bi-geo-alt me-2"></i> Kigali, Rwanda</li>
+            <li><i class="bi bi-envelope me-2"></i> info@herostech.com</li>
+            <li><i class="bi bi-telephone me-2"></i> +250 786 844 104</li>
+            <li><i class="bi bi-clock me-2"></i> Mon-Fri: 8:00 AM - 6:00 PM</li>
+          </ul>
+          
+          <!-- Newsletter Subscription -->
+          <div class="newsletter-form mt-3">
+            <h6 class="text-white mb-2">Subscribe to Newsletter</h6>
+            <form action="#" method="post" class="d-flex flex-column">
+              {% csrf_token %}
+              <input type="email" class="form-control form-control-sm" placeholder="Your email address" required>
+              <button type="submit" class="btn btn-success btn-sm mt-2">Subscribe</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Payment Methods -->
+      <div class="row mt-4">
+        <div class="col-12 text-center payment-methods">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/2560px-Visa_Inc._logo.svg.png" alt="Visa" height="30">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1280px-Mastercard-logo.svg.png" alt="Mastercard" height="30">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/PayPal.svg/2560px-PayPal.svg.png" alt="PayPal" height="30">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Airtel_Logo.svg/2560px-Airtel_Logo.svg.png" alt="Airtel Money" height="30">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/MTN_Group_Logo.svg/2560px-MTN_Group_Logo.svg.png" alt="MTN Mobile Money" height="30">
+        </div>
+      </div>
+    </div>
+    
+    <!-- Copyright -->
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; {% now "Y" %} <strong>Heros Technology Ltd</strong>. All rights reserved. | Designed with <i class="bi bi-heart-fill text-danger"></i> in Rwanda</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ✅ Floating WhatsApp Chat -->
+  <a href="https://wa.me/250786844104?text=Hello%20Heros%20Technology%20Ltd%2C%20I%20want%20to%20know%20about%20your%20products."
+     class="whatsapp-float" target="_blank" title="Chat with us on WhatsApp">
+    <i class="bi bi-whatsapp"></i>
+  </a>
+
+  <!-- JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- ✅ Custom JavaScript -->
+  {% load static %}
+  <script src="{% static 'js/cart.js' %}"></script>
+</body>
+</html>

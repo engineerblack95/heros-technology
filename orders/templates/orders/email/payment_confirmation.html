@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Confirmed - Heros Technology Ltd</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f8;
+        }
+        .email-wrapper {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .checkmark {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .payment-details {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: center;
+        }
+        .amount-paid {
+            font-size: 32px;
+            font-weight: bold;
+            color: #28a745;
+        }
+        .button {
+            display: inline-block;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            padding: 14px 35px;
+            border-radius: 50px;
+            font-weight: 600;
+            margin: 25px 0;
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 13px;
+        }
+        @media (max-width: 600px) {
+            .content { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-wrapper">
+        <div class="header">
+            <div class="checkmark">✅</div>
+            <h1>Payment Confirmed!</h1>
+            <p>Your payment was successful</p>
+        </div>
+        
+        <div class="content">
+            <p>Hello <strong>{{ order.full_name|default:user.username }}</strong>,</p>
+            
+            <p>Great news! Your payment for order <strong>#{{ order.id }}</strong> has been successfully processed.</p>
+            
+            <div class="payment-details">
+                <p style="margin: 0 0 10px 0;">Amount Paid</p>
+                <div class="amount-paid">${{ order.total }}</div>
+                <p style="margin: 15px 0 0 0; font-size: 14px;">
+                    Payment Method: <strong>{{ order.get_payment_method_display|default:"Card" }}</strong><br>
+                    Transaction ID: <strong>{{ order.transaction_id|default:"Processing" }}</strong><br>
+                    Date: {{ order.payment_date|date:"F j, Y - H:i"|default:order.created_at|date:"F j, Y - H:i" }}
+                </p>
+            </div>
+            
+            <p>Your order is now being processed and will be shipped soon. You'll receive another email when your order ships.</p>
+            
+            <div style="text-align: center;">
+                <a href="{{ site_url }}{% url 'orders:order_detail' order.id %}" class="button">
+                    🛍️ View Your Order
+                </a>
+            </div>
+            
+            <p style="text-align: center; margin-top: 30px; font-size: 13px; color: #6c757d;">
+                Need assistance? Contact us at <a href="mailto:{{ company_email }}" style="color: #28a745;">{{ company_email }}</a>
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p>&copy; {{ year }} <strong>Heros Technology Ltd</strong>. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

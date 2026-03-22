@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Edit Product - Heros Technology Ltd{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-primary text-white rounded-top-4 py-3">
+                    <h4 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Product: {{ product.product.name }}</h4>
+                </div>
+                <div class="card-body p-4">
+                    {% if product.status == 'approved' %}
+                        <div class="alert alert-warning mb-4">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Note:</strong> Editing this product will require re-approval. It will be temporarily removed from the site until approved.
+                        </div>
+                    {% endif %}
+                    
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Category *</label>
+                                {{ form.category }}
+                            </div>
+                            
+                            <div class="col-12">
+                                <label class="form-label">Product Name *</label>
+                                {{ form.name }}
+                            </div>
+                            
+                            <div class="col-12">
+                                <label class="form-label">Description *</label>
+                                {{ form.description }}
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label">Price *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    {{ form.price }}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label">Stock Quantity *</label>
+                                {{ form.stock }}
+                            </div>
+                            
+                            <div class="col-12">
+                                <label class="form-label">Image URL</label>
+                                {{ form.image_url }}
+                                <small class="text-muted">Paste a URL of your product image</small>
+                            </div>
+                            
+                            {% if product.product.image_url %}
+                            <div class="col-12">
+                                <div class="alert alert-info">
+                                    <strong>Current Image:</strong><br>
+                                    <img src="{{ product.product.image_url }}" alt="{{ product.product.name }}" style="max-height: 100px;" class="mt-2">
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'suppliers:products' %}" class="btn btn-outline-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-2"></i>Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Order Confirmation - E-Shop{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <!-- 💚 Header -->
+                <div class="card-header bg-success text-white text-center py-4">
+                    <h2 class="mb-0">🎉 Thank You for Your Order!</h2>
+                    <p class="mb-0 mt-2 opacity-75">E-Shop - Order Confirmation</p>
+                </div>
+
+                <!-- 🧾 Content -->
+                <div class="card-body p-5">
+                    <p class="fs-5">Hello <strong>{{ order.full_name }}</strong>,</p>
+
+                    <p class="mb-4">We're excited to let you know that your order has been <span class="text-success fw-bold">successfully placed</span>! 🛍️</p>
+
+                    <div class="bg-light p-4 rounded-3 mb-4 border-start border-success border-4">
+                        <p class="mb-2"><strong>Order #{{ order.id }}</strong></p>
+                        <p class="mb-2">Payment Reference: <span class="text-warning fw-bold">{{ order.payment_reference }}</span></p>
+                        <p class="mb-0">Total Amount: <strong class="text-success fs-5">${{ order.total }}</strong></p>
+                    </div>
+
+                    <p class="mb-4">We'll send another update once your items are shipped. You can always view your order in your account dashboard.</p>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex flex-wrap gap-3 justify-content-center mt-4">
+                        <a href="{% url 'cart:detail' %}" class="btn btn-outline-success btn-lg rounded-pill px-4">
+                            <i class="bi bi-cart me-2"></i>Back to Cart
+                        </a>
+                        <a href="{% url 'products:home' %}" class="btn btn-success btn-lg rounded-pill px-4">
+                            <i class="bi bi-shop me-2"></i>Continue Shopping
+                        </a>
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'orders:my_orders' %}" class="btn btn-outline-primary btn-lg rounded-pill px-4">
+                            <i class="bi bi-box me-2"></i>View My Orders
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- 📩 Footer (inside card) -->
+                <div class="card-footer bg-light text-center py-3 text-muted">
+                    © {% now "Y" %} <strong>E-Shop</strong>. All rights reserved.
+                </div>
+            </div>
+
+            <!-- Order Summary Card (Optional) -->
+            {% if order.items.exists %}
+            <div class="card shadow-sm border-0 rounded-4 mt-4">
+                <div class="card-header bg-light py-3">
+                    <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Order Summary</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th class="text-center">Quantity</th>
+                                    <th class="text-end">Price</th>
+                                    <th class="text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items.all %}
+                                <tr>
+                                    <td>{{ item.product_name }}</td>
+                                    <td class="text-center">{{ item.quantity }}</td>
+                                    <td class="text-end">${{ item.unit_price }}</td>
+                                    <td class="text-end">${{ item.line_total }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold">Total:</td>
+                                    <td class="text-end fw-bold text-success">${{ order.total }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Shipping Information Card -->
+            {% if order.shipping_address %}
+            <div class="card shadow-sm border-0 rounded-4 mt-4">
+                <div class="card-header bg-light py-3">
+                    <h5 class="mb-0"><i class="bi bi-truck me-2"></i>Shipping Information</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Full Name:</strong> {{ order.full_name }}</p>
+                            <p class="mb-2"><strong>Email:</strong> {{ order.email }}</p>
+                            <p class="mb-2"><strong>Phone:</strong> {{ order.phone }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Shipping Address:</strong></p>
+                            <p class="text-muted">{{ order.shipping_address|linebreaksbr }}</p>
+                        </div>
+                    </div>
+                    {% if order.note %}
+                    <div class="mt-3 p-3 bg-light rounded-3">
+                        <p class="mb-1"><strong>Order Notes:</strong></p>
+                        <p class="mb-0">{{ order.note }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

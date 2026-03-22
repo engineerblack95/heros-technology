@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Supplier Dashboard - Heros Technology Ltd{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="fw-bold">
+                        <i class="bi bi-shop me-2"></i>
+                        Supplier Dashboard
+                    </h1>
+                    <p class="text-muted">Welcome back, {{ supplier.business_name }}!</p>
+                </div>
+                <div>
+                    <a href="{% url 'suppliers:add_product' %}" class="btn btn-success">
+                        <i class="bi bi-plus-circle me-2"></i>Add New Product
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-primary text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Total Products</h6>
+                            <h2 class="mb-0 fw-bold">{{ total_products|default:"0" }}</h2>
+                        </div>
+                        <i class="bi bi-box fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-success text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Active Products</h6>
+                            <h2 class="mb-0 fw-bold">{{ active_products|default:"0" }}</h2>
+                        </div>
+                        <i class="bi bi-check-circle fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-warning text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Pending Products</h6>
+                            <h2 class="mb-0 fw-bold">{{ pending_products|default:"0" }}</h2>
+                        </div>
+                        <i class="bi bi-clock-history fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-info text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Total Earnings</h6>
+                            <h2 class="mb-0 fw-bold">${{ total_earned|floatformat:2|default:"0.00" }}</h2>
+                        </div>
+                        <i class="bi bi-currency-dollar fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <!-- Recent Products -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-box me-2"></i>
+                        Recent Products
+                    </h5>
+                    <a href="{% url 'suppliers:products' %}" class="btn btn-sm btn-outline-primary rounded-pill">View All</a>
+                </div>
+                <div class="card-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr class="table-light">
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in products %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if product.product.image_url %}
+                                                <img src="{{ product.product.image_url }}" alt="{{ product.product.name }}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 8px;" class="me-2">
+                                            {% else %}
+                                                <div class="bg-light rounded-8 me-2" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                                                    <i class="bi bi-image text-muted"></i>
+                                                </div>
+                                            {% endif %}
+                                            <span>{{ product.product.name|truncatechars:30 }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="fw-bold">${{ product.base_price }}</td>
+                                    <td>{{ product.stock_quantity }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if product.status == 'approved' %}success{% elif product.status == 'pending' %}warning{% elif product.status == 'rejected' %}danger{% else %}secondary{% endif %}">
+                                            {{ product.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'suppliers:edit_product' product.id %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5">
+                                        <i class="bi bi-box fs-1 text-muted"></i>
+                                        <p class="mt-2">No products yet. <a href="{% url 'suppliers:add_product' %}">Add your first product</a></p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Sidebar -->
+        <div class="col-lg-4">
+            <!-- Balance Card -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4 text-center">
+                    <h6 class="text-muted mb-2">Available Balance</h6>
+                    <h2 class="fw-bold text-success mb-3">${{ balance|floatformat:2|default:"0.00" }}</h2>
+                    <a href="{% url 'suppliers:withdrawal_request' %}" class="btn btn-outline-success rounded-pill w-100">
+                        <i class="bi bi-cash-stack me-2"></i>Request Withdrawal
+                    </a>
+                    <small class="text-muted d-block mt-2">Minimum withdrawal: $10.00</small>
+                </div>
+            </div>
+            
+            <!-- Recent Orders -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-clock-history me-2"></i>
+                        Recent Orders
+                    </h5>
+                    <a href="{% url 'suppliers:orders' %}" class="btn btn-sm btn-outline-primary rounded-pill">View All</a>
+                </div>
+                <div class="card-body p-4">
+                    {% for order in recent_orders %}
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                        <div>
+                            <p class="fw-bold mb-0">Order #{{ order.order.id }}</p>
+                            <small class="text-muted">{{ order.created_at|date:"M d, Y" }}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="fw-bold text-success">${{ order.supplier_earnings|floatformat:2 }}</span>
+                            <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'shipped' %}info{% elif order.status == 'processing' %}primary{% else %}warning{% endif %} d-block mt-1">
+                                {{ order.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center py-3">No orders yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Notifications -->
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-bell me-2"></i>
+                        Notifications
+                        {% if notifications %}<span class="badge bg-danger ms-2">{{ notifications|length }}</span>{% endif %}
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    {% for notification in notifications %}
+                    <div class="notification-item mb-3 pb-3 border-bottom" data-id="{{ notification.id }}">
+                        <p class="mb-1 fw-semibold">{{ notification.title }}</p>
+                        <small class="text-muted">{{ notification.message|truncatechars:80 }}</small>
+                        <div class="mt-2">
+                            <small class="text-muted">{{ notification.created_at|timesince }} ago</small>
+                            <button class="btn btn-sm btn-link text-success float-end mark-read" data-id="{{ notification.id }}">
+                                Mark read
+                            </button>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center py-3">No new notifications.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Mark notification as read
+document.querySelectorAll('.mark-read').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const notificationId = this.dataset.id;
+        fetch(`/suppliers/notifications/${notificationId}/read/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || '',
+                'Content-Type': 'application/json'
+            }
+        }).then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                this.closest('.notification-item').remove();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Order Alert - Heros Technology Ltd</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f8;
+        }
+        .email-wrapper {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .order-summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .customer-details {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .button {
+            display: inline-block;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        th {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-wrapper">
+        <div class="header">
+            <h1>🛍️ New Order Alert!</h1>
+            <p>Order #{{ order.id }} has been placed</p>
+        </div>
+        
+        <div class="content">
+            <div class="order-summary">
+                <h3 style="margin: 0 0 15px 0;">Order Details</h3>
+                <table>
+                    <tr><td><strong>Order ID:</strong></td><td>#{{ order.id }}</td></tr>
+                    <tr><td><strong>Date:</strong></td><td>{{ order.created_at|date:"F j, Y - H:i" }}</td></tr>
+                    <tr><td><strong>Total Amount:</strong></td><td style="color: #28a745; font-weight: bold;">${{ order.total }}</td></tr>
+                    <tr><td><strong>Payment Method:</strong></td><td>{{ order.get_payment_method_display|default:"Not specified" }}</td></tr>
+                </table>
+            </div>
+            
+            <div class="customer-details">
+                <h3 style="margin: 0 0 15px 0;">👤 Customer Information</h3>
+                <p style="margin: 5px 0;"><strong>Name:</strong> {{ order.full_name }}</p>
+                <p style="margin: 5px 0;"><strong>Email:</strong> {{ order.email }}</p>
+                <p style="margin: 5px 0;"><strong>Phone:</strong> {{ order.phone }}</p>
+                {% if order.shipping_address %}
+                <p style="margin: 5px 0;"><strong>Address:</strong> {{ order.shipping_address|linebreaksbr }}</p>
+                {% endif %}
+            </div>
+            
+            <h3>📦 Order Items</h3>
+            <table>
+                <thead>
+                    <tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>${{ item.unit_price }}</td>
+                        <td>${{ item.line_total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div style="text-align: center; margin-top: 25px;">
+                <a href="{{ admin_url }}" class="button">📋 View Order in Admin</a>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>&copy; {{ year }} <strong>Heros Technology Ltd</strong> - Admin Notification</p>
+            <p>This is an automated notification for administrators.</p>
+        </div>
+    </div>
+</body>
+</html>

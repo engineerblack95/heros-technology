@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Withdrawals - Heros Technology Ltd{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold">
+            <i class="bi bi-cash-stack me-2"></i>
+            Withdrawal History
+        </h1>
+        <a href="{% url 'suppliers:withdrawal_request' %}" class="btn btn-success">
+            <i class="bi bi-plus-circle me-2"></i>Request Withdrawal
+        </a>
+    </div>
+    
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Request Date</th>
+                            <th>Amount</th>
+                            <th>Payment Method</th>
+                            <th>Status</th>
+                            <th>Transaction Ref</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for withdrawal in withdrawals %}
+                        <tr>
+                            <td>{{ withdrawal.request_date|date:"M d, Y" }}</td>
+                            <td class="fw-bold text-success">${{ withdrawal.amount|floatformat:2 }}</td>
+                            <td>{{ withdrawal.get_payment_method_display }}</td>
+                            <td>
+                                <span class="badge bg-{% if withdrawal.status == 'completed' %}success{% elif withdrawal.status == 'processing' %}info{% elif withdrawal.status == 'pending' %}warning{% else %}danger{% endif %} px-3 py-2">
+                                    {{ withdrawal.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ withdrawal.transaction_reference|default:"-" }}</td>
+                            <td>{{ withdrawal.notes|default:"-" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <i class="bi bi-cash-stack fs-1 text-muted"></i>
+                                <p class="mt-2">No withdrawal requests yet.</p>
+                                <a href="{% url 'suppliers:withdrawal_request' %}" class="btn btn-success mt-2">Request Your First Withdrawal</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

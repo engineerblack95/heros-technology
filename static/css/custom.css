@@ -1,0 +1,170 @@
+/* M:\eshop\eshop\static\css\custom.css */
+
+/* 🌿 Navbar */
+.navbar {
+  background: linear-gradient(90deg, #198754, #28a745);
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  z-index: 1030;
+  transition: all 0.3s ease;
+}
+.navbar.scrolled {
+  background: #198754 !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.navbar-brand, .navbar .nav-link {
+  color: #fff !important;
+}
+.navbar .nav-link:hover {
+  background-color: rgba(255,255,255,0.15);
+  border-radius: 6px;
+}
+
+/* 🌿 Search bar */
+.navbar .search-form {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.navbar .search-input {
+  border-radius: 20px;
+  padding: 5px 12px 5px 36px;
+  border: none;
+  outline: none;
+  width: 200px;
+  transition: all 0.3s ease;
+}
+.navbar .search-input:focus {
+  width: 240px;
+  box-shadow: 0 0 0 2px #fff inset;
+}
+.navbar .search-icon {
+  position: absolute;
+  top: 7px;
+  left: 10px;
+  color: #6c757d;
+}
+
+/* 🛒 Cart Badge */
+.cart-badge {
+  position: absolute;
+  top: -5px;
+  right: -10px;
+  font-size: 0.6rem;
+  padding: 0.25rem 0.5rem;
+  background-color: #dc3545;
+  color: white;
+  border-radius: 50%;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 🌿 Layout */
+body {
+  padding-top: 80px;
+  background: #f4f6f8;
+  font-family: "Inter", sans-serif;
+}
+.content-wrap {
+  min-height: calc(100vh - 120px);
+  margin-bottom: 60px;
+}
+
+/* ✅ Footer */
+footer {
+  background: linear-gradient(90deg, #198754, #28a745);
+  color: #fff;
+  text-align: center;
+  padding: 0.8rem 0;
+  position: fixed;
+  bottom: 0; left: 0;
+  width: 100%;
+  z-index: 1020;
+  font-size: 0.9rem;
+}
+footer a {
+  color: #d1fae5;
+  text-decoration: none;
+}
+footer a:hover {
+  color: #fff;
+}
+
+/* 💬 Floating WhatsApp Button */
+.whatsapp-float {
+  position: fixed;
+  bottom: 85px;
+  right: 20px;
+  background-color: #25d366;
+  color: #fff;
+  border-radius: 50%;
+  padding: 14px;
+  font-size: 28px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  z-index: 1050;
+  transition: transform 0.2s ease-in-out;
+}
+.whatsapp-float:hover {
+  transform: scale(1.1);
+  background-color: #1ebe5d;
+  text-decoration: none;
+}
+
+/* Cart Notifications */
+.cart-notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  min-width: 300px;
+  max-width: 400px;
+  animation: slideInRight 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* 📱 Mobile View Tweaks */
+@media (max-width: 991px) {
+  .navbar .search-form {
+    width: 100%;
+    justify-content: center;
+    margin: 10px 0;
+  }
+  .navbar .search-input {
+    width: 90%;
+    max-width: 300px;
+  }
+  .cart-badge {
+    top: -2px;
+    right: -5px;
+  }
+  footer {
+    font-size: 0.85rem;
+    padding: 0.6rem 0;
+  }
+  .whatsapp-float {
+    bottom: 75px;
+    right: 15px;
+    padding: 12px;
+    font-size: 24px;
+  }
+  .cart-notification {
+    min-width: 250px;
+    top: 10px;
+    right: 10px;
+  }
+}

@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container my-5">
+
+  <div class="row g-5 align-items-start">
+
+    <!-- 🖼️ Product Image -->
+    <div class="col-12 col-lg-6">
+      <div class="position-relative overflow-hidden rounded-4 shadow-sm product-image-container bg-white">
+        {% if product.image_url %}
+          <img src="{{ product.image_url }}" alt="{{ product.name }}" class="img-fluid w-100 product-image">
+        {% else %}
+          <img src="{% static 'images/no-image.png' %}" alt="No image" class="img-fluid w-100 product-image">
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- 🛍️ Product Info -->
+    <div class="col-12 col-lg-6">
+
+      <!-- 🧭 Breadcrumb -->
+      <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small mb-0 bg-light rounded-pill px-3 py-2 shadow-sm">
+          <li class="breadcrumb-item">
+            <a href="{% url 'products:home' %}" class="text-success text-decoration-none fw-semibold">🏠 Home</a>
+          </li>
+          <li class="breadcrumb-item text-muted fw-semibold">{{ product.category.name }}</li>
+          <li class="breadcrumb-item active fw-semibold text-dark" aria-current="page">{{ product.name }}</li>
+        </ol>
+      </nav>
+
+      <!-- 🧾 Product Details -->
+      <h2 class="fw-bold mb-2">{{ product.name }}</h2>
+      <p class="text-muted mb-3">Category: {{ product.category.name }}</p>
+
+      <div class="d-flex align-items-center mb-4 flex-wrap gap-2">
+        <p class="h4 text-success fw-bold mb-0">${{ product.price }}</p>
+        {% if product.stock > 0 %}
+          <span class="badge bg-success px-3 py-2">In Stock ({{ product.stock }} available)</span>
+        {% else %}
+          <span class="badge bg-danger px-3 py-2">Out of Stock</span>
+        {% endif %}
+      </div>
+
+      <p class="text-secondary mb-4 lh-lg">{{ product.description|linebreaksbr }}</p>
+
+      <!-- 🛒 Add to Cart -->
+      <form method="post" action="{% url 'cart:add' product.id %}" class="mt-3">
+        {% csrf_token %}
+        <div class="d-flex flex-wrap align-items-end gap-3">
+
+          <!-- Quantity -->
+          <div>
+            <label for="quantity" class="form-label fw-semibold mb-1">Quantity</label>
+            <input
+              type="number"
+              id="quantity"
+              name="quantity"
+              value="1"
+              min="1"
+              max="{{ product.stock }}"
+              class="form-control text-center shadow-sm rounded-pill"
+              style="width:90px;"
+              {% if product.stock <= 0 %}disabled{% endif %}
+            >
+          </div>
+
+          <!-- Buttons -->
+          {% if product.stock > 0 %}
+            {% if request.user.is_authenticated %}
+              <button type="submit" class="btn btn-success btn-lg rounded-pill shadow-sm px-4 mt-2">
+                🛒 Add to Cart
+              </button>
+              <a href="{% url 'cart:detail' %}" class="btn btn-outline-primary btn-lg rounded-pill shadow-sm px-4 mt-2">
+                🧾 View Cart
+              </a>
+            {% else %}
+              <a href="{% url 'accounts:otp_request' %}?next={{ request.path }}" class="btn btn-outline-primary btn-lg rounded-pill shadow-sm px-4 mt-2">
+                🔐 Login to Add
+              </a>
+            {% endif %}
+          {% else %}
+            <button type="button" class="btn btn-secondary btn-lg rounded-pill shadow-sm px-4 mt-2" disabled>
+              Out of Stock
+            </button>
+          {% endif %}
+        </div>
+      </form>
+
+      <hr class="my-4">
+      <p class="text-muted small mb-1">📅 Added: {{ product.created_at|date:"M j, Y" }}</p>
+      <p class="text-muted small">🔖 SKU: {{ product.id }}</p>
+    </div>
+  </div>
+
+  <!-- 🧩 Related Products -->
+  <div class="mt-5">
+    <h4 class="fw-bold mb-4 text-center">More from {{ product.category.name }} 📦</h4>
+    <div class="row g-4">
+      {% for p in related_products %}
+        {% if p.is_available %}
+          <div class="col-6 col-md-4 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden related-card h-100">
+              {% if p.image_url %}
+                <img src="{{ p.image_url }}" class="card-img-top" alt="{{ p.name }}" style="height:180px; object-fit:cover;">
+              {% else %}
+                <img src="{% static 'images/no-image.png' %}" class="card-img-top" alt="No image" style="height:180px; object-fit:cover;">
+              {% endif %}
+              <div class="card-body text-center d-flex flex-column justify-content-between">
+                <div>
+                  <h6 class="card-title text-truncate fw-semibold mb-1">{{ p.name }}</h6>
+                  <p class="text-success fw-bold mb-2">${{ p.price }}</p>
+                </div>
+                <a href="{% url 'products:product_detail' id=p.id %}" class="btn btn-sm btn-outline-success rounded-pill w-100 mt-auto">
+                  View Details
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      {% empty %}
+        <p class="text-muted text-center">No other products in this category.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- 🎨 Styling -->
+<style>
+  /* 🧭 Breadcrumb */
+  .breadcrumb {
+    background-color: #f8f9fa !important;
+  }
+  .breadcrumb-item + .breadcrumb-item::before {
+    content: "›";
+    color: #6c757d;
+    font-weight: bold;
+  }
+  .breadcrumb a:hover {
+    text-decoration: underline;
+    color: #157347;
+  }
+
+  /* 🖼️ Product Image */
+  .product-image {
+    transition: transform 0.4s ease;
+    border-radius: 12px;
+  }
+  .product-image-container:hover .product-image {
+    transform: scale(1.03);
+  }
+
+  /* 🧩 Related Product Cards */
+  .related-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .related-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  /* 🛒 Buttons */
+  .btn-success, .btn-outline-primary {
+    transition: all 0.3s ease;
+  }
+  .btn-success:hover {
+    background-color: #059862;
+    transform: translateY(-2px);
+  }
+  .btn-outline-primary:hover {
+    background-color: #0d6efd;
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  /* 📱 Mobile Tweaks */
+  @media (max-width: 768px) {
+    .product-image {
+      height: 280px;
+      object-fit: cover;
+    }
+    .btn-lg {
+      font-size: 1rem;
+      padding: 0.6rem 1rem;
+    }
+    .related-card img {
+      height: 150px !important;
+    }
+  }
+</style>
+{% endblock %}

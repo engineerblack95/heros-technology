@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Checkout - E-Shop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- 🪜 Progress Steps -->
+  <div class="checkout-steps text-center mb-5">
+    <div class="step active">
+      <div class="icon">🛒</div>
+      <p>Cart</p>
+    </div>
+    <div class="line"></div>
+    <div class="step active">
+      <div class="icon">📦</div>
+      <p>Shipping</p>
+    </div>
+    <div class="line"></div>
+    <div class="step">
+      <div class="icon">💳</div>
+      <p>Payment</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- 🧾 Order Summary -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-success text-white fw-semibold py-3">
+          🧾 Order Summary
+        </div>
+        <div class="card-body">
+          {% if items %}
+            <div class="table-responsive">
+              <table class="table align-middle mb-0">
+                <thead class="table-success">
+                  <tr>
+                    <th>Product</th>
+                    <th class="text-center">Qty</th>
+                    <th class="text-end">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in items %}
+                    <tr>
+                      <td>{{ item.product.name }}</td>
+                      <td class="text-center">{{ item.qty }}</td>
+                      <td class="text-end fw-semibold">${{ item.line_total }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th colspan="2" class="text-end">Grand Total:</th>
+                    <th class="text-end text-success fs-5">${{ grand_total }}</th>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-muted text-center my-4 fs-5">Your cart is empty 😕</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- 💳 Checkout Form -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-warning fw-semibold text-dark py-3">
+          💼 Shipping & Billing Details
+        </div>
+        <div class="card-body">
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+
+          <form method="POST" class="checkout-form mt-2" novalidate>
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <!-- ✅ Confirm -->
+            <button type="submit" class="btn btn-success w-100 py-3 rounded-pill fw-semibold shadow-sm mt-3">
+              ✅ Confirm & Pay Securely
+            </button>
+
+            <!-- 🔙 Back -->
+            <a href="{% url 'products:cart_detail' %}" class="btn btn-outline-secondary w-100 py-3 rounded-pill fw-semibold shadow-sm mt-3">
+              🔙 Back to Cart
+            </a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 🎨 Styling -->
+<style>
+  /* 🪜 Progress Steps */
+  .checkout-steps {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .checkout-steps .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #6c757d;
+    transition: all 0.3s ease;
+  }
+  .checkout-steps .step.active {
+    color: #198754;
+  }
+  .checkout-steps .icon {
+    width: 50px;
+    height: 50px;
+    background-color: #e9ecef;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 6px;
+    transition: all 0.3s ease;
+  }
+  .checkout-steps .step.active .icon {
+    background-color: #198754;
+    color: #fff;
+    transform: scale(1.1);
+  }
+  .checkout-steps .line {
+    width: 60px;
+    height: 3px;
+    background-color: #d0d0d0;
+    border-radius: 5px;
+  }
+  .checkout-steps .step.active + .line {
+    background-color: #198754;
+  }
+
+  /* 🧾 Order Table */
+  table th, table td {
+    vertical-align: middle;
+  }
+  table th {
+    font-weight: 600;
+  }
+
+  /* 🧩 Card Design */
+  .card {
+    border-radius: 1rem !important;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  }
+  .card-header {
+    font-size: 1.1rem;
+    letter-spacing: 0.3px;
+  }
+
+  /* 💳 Buttons */
+  .btn-success {
+    background-color: #198754;
+    border: none;
+    transition: all 0.3s ease;
+  }
+  .btn-success:hover {
+    background-color: #157347;
+    transform: translateY(-2px);
+  }
+  .btn-outline-secondary {
+    border: 2px solid #adb5bd;
+    transition: all 0.3s ease;
+  }
+  .btn-outline-secondary:hover {
+    background-color: #f8f9fa;
+    border-color: #6c757d;
+    color: #212529;
+    transform: translateY(-2px);
+  }
+
+  /* 📋 Form Fields */
+  form p {
+    margin-bottom: 1rem;
+  }
+  input, select, textarea {
+    border-radius: 0.5rem !important;
+    box-shadow: none !important;
+  }
+
+  /* 📱 Responsive Tweaks */
+  @media (max-width: 992px) {
+    .checkout-steps .line {
+      width: 40px;
+    }
+  }
+  @media (max-width: 768px) {
+    .checkout-steps {
+      flex-direction: row;
+      gap: 6px;
+    }
+    .checkout-steps .icon {
+      width: 40px;
+      height: 40px;
+      font-size: 18px;
+    }
+    .card {
+      margin-bottom: 1rem;
+    }
+  }
+</style>
+{% endblock %}

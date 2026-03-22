@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Payment Successful - E-Shop{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <!-- Success Card -->
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden text-center">
+                <!-- Success Header -->
+                <div class="card-header bg-success text-white py-4">
+                    <div class="success-animation mb-3">
+                        <div class="checkmark-circle">
+                            <div class="checkmark draw"></div>
+                        </div>
+                    </div>
+                    <h2 class="fw-bold mb-2">Payment Successful! 🎉</h2>
+                    <p class="mb-0 opacity-75">Your transaction has been completed</p>
+                </div>
+
+                <!-- Payment Details -->
+                <div class="card-body p-5">
+                    <!-- Confirmation Message -->
+                    <div class="alert alert-success bg-light border-0 rounded-3 p-4 mb-4">
+                        <p class="mb-0">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            Thank you for your purchase! We've sent a confirmation email to 
+                            <strong>{{ order.email }}</strong>
+                        </p>
+                    </div>
+
+                    <!-- Order Summary Card -->
+                    <div class="bg-light rounded-3 p-4 mb-4 text-start">
+                        <h5 class="fw-bold mb-3">
+                            <i class="bi bi-receipt me-2"></i>
+                            Order Summary
+                        </h5>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Order Number:</span>
+                            <span class="fw-bold">#{{ order.id }}</span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Transaction Reference:</span>
+                            <span class="small">{{ order.flutterwave_tx_ref|default:order.transaction_id }}</span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Payment Method:</span>
+                            <span class="fw-semibold">
+                                {% if order.payment_method == 'mobile_money' %}
+                                    <i class="bi bi-phone me-1"></i> Mobile Money
+                                {% else %}
+                                    <i class="bi bi-credit-card me-1"></i> Card Payment
+                                {% endif %}
+                            </span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Payment Date:</span>
+                            <span>{{ order.payment_date|date:"F j, Y - H:i" }}</span>
+                        </div>
+                        
+                        <hr class="my-3">
+                        
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-bold">Total Paid:</span>
+                            <span class="fw-bold text-success fs-5">${{ order.total }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Information -->
+                    {% if order.shipping_address %}
+                    <div class="bg-light rounded-3 p-4 mb-4 text-start">
+                        <h5 class="fw-bold mb-3">
+                            <i class="bi bi-truck me-2"></i>
+                            Shipping Details
+                        </h5>
+                        <p class="mb-1"><strong>{{ order.full_name }}</strong></p>
+                        <p class="mb-1">{{ order.shipping_address|linebreaksbr }}</p>
+                        <p class="mb-1"><strong>Phone:</strong> {{ order.phone }}</p>
+                        <p class="mb-0"><strong>Email:</strong> {{ order.email }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Order Items Preview -->
+                    {% if order.items.all %}
+                    <div class="bg-light rounded-3 p-4 mb-4 text-start">
+                        <h5 class="fw-bold mb-3">
+                            <i class="bi bi-box me-2"></i>
+                            Order Items
+                        </h5>
+                        {% for item in order.items.all|slice:":3" %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <span class="fw-semibold">{{ item.product_name }}</span>
+                                <span class="text-muted small"> x{{ item.quantity }}</span>
+                            </div>
+                            <span>${{ item.line_total }}</span>
+                        </div>
+                        {% endfor %}
+                        {% if order.items.count > 3 %}
+                        <p class="text-muted small mb-0 mt-2">
+                            +{{ order.items.count|add:"-3" }} more item(s)
+                        </p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex flex-wrap gap-3 justify-content-center mt-4">
+                        <a href="{% url 'orders:order_confirmation' order.id %}" class="btn btn-outline-success rounded-pill px-4">
+                            <i class="bi bi-receipt me-2"></i>View Order Details
+                        </a>
+                        <a href="{% url 'orders:my_orders' %}" class="btn btn-outline-primary rounded-pill px-4">
+                            <i class="bi bi-box me-2"></i>My Orders
+                        </a>
+                        <a href="{% url 'products:home' %}" class="btn btn-success rounded-pill px-4">
+                            <i class="bi bi-shop me-2"></i>Continue Shopping
+                        </a>
+                    </div>
+
+                    <!-- Download Receipt -->
+                    <div class="mt-4">
+                        <a href="#" class="text-success text-decoration-none" onclick="window.print(); return false;">
+                            <i class="bi bi-printer me-1"></i> Print Receipt
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Products Section -->
+            <div class="mt-5">
+                <h5 class="fw-bold mb-3">You Might Also Like</h5>
+                <div class="row g-3">
+                    {% for product in related_products|slice:":3" %}
+                    <div class="col-4">
+                        <div class="card border-0 shadow-sm rounded-3 h-100">
+                            {% if product.image_url %}
+                            <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}" style="height: 100px; object-fit: cover;">
+                            {% endif %}
+                            <div class="card-body p-2 text-center">
+                                <h6 class="card-title small">{{ product.name|truncatechars:20 }}</h6>
+                                <p class="text-success fw-bold mb-2">${{ product.price }}</p>
+                                <a href="{% url 'products:product_detail' product.id %}" class="btn btn-sm btn-outline-success w-100">View</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success Animation CSS -->
+<style>
+    .success-animation {
+        display: flex;
+        justify-content: center;
+    }
+    
+    .checkmark-circle {
+        width: 80px;
+        height: 80px;
+        position: relative;
+        display: inline-block;
+        vertical-align: top;
+        background-color: white;
+        border-radius: 50%;
+    }
+    
+    .checkmark {
+        border-radius: 50%;
+    }
+    
+    .checkmark.draw:after {
+        content: '';
+        position: absolute;
+        left: 28px;
+        top: 18px;
+        width: 24px;
+        height: 40px;
+        border: solid white;
+        border-width: 0 4px 4px 0;
+        transform: rotate(45deg);
+        animation: checkmark 0.3s ease-in-out forwards;
+    }
+    
+    @keyframes checkmark {
+        0% {
+            opacity: 0;
+            transform: rotate(45deg) scale(0);
+        }
+        100% {
+            opacity: 1;
+            transform: rotate(45deg) scale(1);
+        }
+    }
+    
+    @media print {
+        .btn, .footer, .navbar, .whatsapp-float {
+            display: none !important;
+        }
+        .card {
+            box-shadow: none !important;
+            border: 1px solid #ddd !important;
+        }
+    }
+</style>
+{% endblock %}

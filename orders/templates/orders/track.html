@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Track Order — E-Shop{% endblock %}
+{% block content %}
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow-sm rounded-4 p-4">
+        <h3 class="mb-3">Track your order</h3>
+        <form method="get" class="d-flex mb-3">
+          <input type="text" name="q" value="{{ query }}" placeholder="Enter tracking number (e.g. TRK-...)" class="form-control me-2">
+          <button class="btn btn-success">Track</button>
+        </form>
+
+        {% if msg %}
+          <div class="alert alert-warning">{{ msg }}</div>
+        {% endif %}
+
+        {% if order %}
+          <h5>Order #{{ order.id }} — <span class="badge bg-info text-dark">{{ order.get_status_display }}</span></h5>
+          <p class="mb-1"><strong>Tracking:</strong> {{ order.tracking_number }}</p>
+          <p class="mb-1"><strong>Name:</strong> {{ order.full_name|default:order.user.get_full_name|default:order.user.username }}</p>
+          <p class="mb-1"><strong>Email:</strong> {{ order.email|default:order.user.email }}</p>
+          <p class="mb-1"><strong>Placed:</strong> {{ order.created_at }}</p>
+          <p class="mb-3"><strong>Total:</strong> ${{ order.total }}</p>
+
+          <h6>Items</h6>
+          <ul>
+            {% for it in order.items.all %}
+              <li>{{ it.product_name }} — qty: {{ it.quantity }} — ${{ it.line_total }}</li>
+            {% endfor %}
+          </ul>
+
+          {% if order.status == order.STATUS_SHIPPED %}
+            <div class="alert alert-success mt-3">
+              Your order has shipped — expected delivery depends on your shipping method.
+            </div>
+          {% elif order.status == order.STATUS_DELIVERED %}
+            <div class="alert alert-success mt-3">Order delivered — thank you!</div>
+          {% endif %}
+
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Order #{{ order.order.id }} Details - Heros Technology Ltd{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold">
+            <i class="bi bi-receipt me-2"></i>
+            Order #{{ order.order.id }}
+        </h1>
+        <a href="{% url 'suppliers:orders' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to Orders
+        </a>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-box me-2"></i>Order Items</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Unit Price</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.order.items.all %}
+                                <tr>
+                                    <td>{{ item.product_name }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>${{ item.unit_price }}</td>
+                                    <td class="fw-bold">${{ item.line_total }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold">Total:</td>
+                                    <td class="fw-bold text-success">${{ order.total_amount }}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold">Commission ({{ order.supplier.commission_rate }}%):</td>
+                                    <td class="fw-bold">${{ order.commission|floatformat:2 }}</td>
+                                </tr>
+                                <tr class="table-light">
+                                    <td colspan="3" class="text-end fw-bold">Your Earnings:</td>
+                                    <td class="fw-bold text-success fs-5">${{ order.supplier_earnings|floatformat:2 }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-info-circle me-2"></i>Shipping Information</h5>
+                </div>
+                <div class="card-body p-4">
+                    <p><strong>Customer:</strong> {{ order.order.full_name }}</p>
+                    <p><strong>Email:</strong> {{ order.order.email }}</p>
+                    <p><strong>Phone:</strong> {{ order.order.phone }}</p>
+                    <p><strong>Address:</strong><br>{{ order.order.shipping_address|linebreaksbr }}</p>
+                    {% if order.order.note %}
+                        <p><strong>Order Notes:</strong><br>{{ order.order.note }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-gear me-2"></i>Order Actions</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-4">
+                        <p><strong>Current Status:</strong></p>
+                        <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'shipped' %}info{% elif order.status == 'processing' %}primary{% else %}warning{% endif %} fs-6 px-3 py-2">
+                            {{ order.get_status_display }}
+                        </span>
+                    </div>
+                    
+                    <form method="post" action="{% url 'suppliers:update_order_status' order.id %}">
+                        {% csrf_token %}
+                        {% if order.status == 'pending' %}
+                            <button type="submit" name="action" value="process" class="btn btn-primary w-100 mb-2">
+                                <i class="bi bi-check-lg me-2"></i>Mark as Processing
+                            </button>
+                        {% endif %}
+                        {% if order.status == 'processing' %}
+                            <button type="submit" name="action" value="ship" class="btn btn-info w-100 mb-2">
+                                <i class="bi bi-truck me-2"></i>Mark as Shipped
+                            </button>
+                        {% endif %}
+                        {% if order.status == 'shipped' %}
+                            <button type="submit" name="action" value="deliver" class="btn btn-success w-100">
+                                <i class="bi bi-check-circle me-2"></i>Mark as Delivered
+                            </button>
+                        {% endif %}
+                    </form>
+                    
+                    <hr>
+                    
+                    <div class="alert alert-info mt-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <small>Your earnings will be added to your balance when the order is marked as delivered.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

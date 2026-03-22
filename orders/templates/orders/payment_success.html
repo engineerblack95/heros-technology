@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Payment Successful — Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+
+      <!-- ✅ Success Card -->
+      <div class="card shadow-lg border-0 rounded-4 overflow-hidden animate__animated animate__fadeInUp">
+
+        <!-- 🌈 Header -->
+        <div class="p-4 text-white text-center" style="background: linear-gradient(135deg, #16a34a, #198754); position: relative;">
+          <!-- ✅ Animated Checkmark -->
+          <div class="success-icon mx-auto mb-3">
+            <svg viewBox="0 0 52 52" class="checkmark">
+              <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
+              <path class="checkmark__check" fill="none" d="M14 27l7 7 16-16"/>
+            </svg>
+          </div>
+          <h2 class="fw-bold mb-1">🎉 Payment Successful!</h2>
+          <p class="mb-0 small opacity-75">Thank you, {{ order.full_name }} — your order is now confirmed.</p>
+          <span class="badge bg-light text-success px-3 py-2 mt-3">
+            Order #{{ order.id }}
+          </span>
+        </div>
+
+        <!-- 💳 Order Info -->
+        <div class="card-body p-4">
+          <div class="row g-3 align-items-center">
+            <div class="col-md-8">
+              <p class="text-muted mb-1">Payment reference:</p>
+              <p class="fw-semibold text-success">{{ order.payment_reference }}</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+              <p class="small text-muted mb-1">Total Paid</p>
+              <p class="h4 fw-bold text-success mb-0">${{ order.total }}</p>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <!-- ✅ Added Tracking Info -->
+          <div class="mb-3">
+            <p><strong>Tracking number:</strong> {{ order.tracking_number }}</p>
+            <p>Track your order <a href="{% url 'orders:track' %}?q={{ order.tracking_number }}">here</a>.</p>
+          </div>
+
+          <p class="mb-0">
+            A confirmation email has been sent to your inbox. You can now track your order or continue shopping below.
+          </p>
+
+          <!-- 🧭 Action Buttons -->
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <a href="{% url 'products:home' %}" class="btn btn-outline-success rounded-pill px-4 py-2 shadow-sm">
+              🏠 Continue Shopping
+            </a>
+            <a href="{% url 'orders:order_confirmation' order.id %}" class="btn btn-success rounded-pill px-4 py-2 shadow-sm">
+              📦 View Order Details
+            </a>
+            <a href="{% url 'products:cart_detail' %}" class="btn btn-outline-secondary rounded-pill px-4 py-2 shadow-sm">
+              🛒 Back to Cart
+            </a>
+          </div>
+
+          <!-- 🧾 Support Note -->
+          <div class="mt-4 text-muted small">
+            <p class="mb-1">
+              Need help? Contact our support team via the
+              <a href="{% url 'pages:contact' %}">Contact Page</a>
+              or reply to the confirmation email.
+            </p>
+          </div>
+        </div>
+
+        <!-- 🧩 Footer -->
+        <div class="card-footer text-center small text-muted bg-light py-3">
+          © {{ now|date:"Y" }} <strong>E-Shop</strong> — We appreciate your business 💚
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 🎨 Custom Styling -->
+<style>
+  /* ✅ Card + Animation */
+  .card {
+    border-radius: 1rem !important;
+    animation: fadeInUp 0.6s ease-in-out;
+  }
+
+  /* ✅ Animated Checkmark */
+  .checkmark {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: block;
+    stroke-width: 3;
+    stroke: #fff;
+    stroke-miterlimit: 10;
+    box-shadow: inset 0px 0px 0px #198754;
+    animation: scale 0.5s ease-in-out both;
+  }
+  .checkmark__circle {
+    stroke-dasharray: 166;
+    stroke-dashoffset: 166;
+    stroke-width: 3;
+    stroke-miterlimit: 10;
+    stroke: #fff;
+    fill: none;
+    animation: stroke 0.6s cubic-bezier(.65,.0,.45,1) forwards;
+  }
+  .checkmark__check {
+    transform-origin: 50% 50%;
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: stroke 0.3s cubic-bezier(.65,.0,.45,1) 0.6s forwards;
+  }
+
+  @keyframes stroke {
+    100% { stroke-dashoffset: 0; }
+  }
+  @keyframes scale {
+    0%, 100% { transform: none; }
+    50% { transform: scale3d(1.1, 1.1, 1); }
+  }
+
+  /* ✅ Buttons */
+  .btn {
+    transition: all 0.3s ease;
+  }
+  .btn-success {
+    background-color: #198754;
+    border: none;
+  }
+  .btn-success:hover {
+    background-color: #157347;
+    transform: translateY(-2px);
+  }
+  .btn-outline-success:hover {
+    background-color: #198754;
+    color: #fff;
+    transform: translateY(-2px);
+  }
+  .btn-outline-secondary:hover {
+    background-color: #f8f9fa;
+    color: #343a40;
+    border-color: #6c757d;
+    transform: translateY(-2px);
+  }
+
+  /* ✅ Responsive */
+  @media (max-width: 576px) {
+    .text-md-end {
+      text-align: left !important;
+    }
+    .btn {
+      width: 100%;
+    }
+    .checkmark {
+      width: 60px;
+      height: 60px;
+    }
+  }
+</style>
+{% endblock %}

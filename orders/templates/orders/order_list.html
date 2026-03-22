@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Your Orders 📦</h2>
+  {% if orders %}
+    <div class="list-group">
+      {% for order in orders %}
+        <a class="list-group-item list-group-item-action" href="{% url 'orders:order_confirmation' order.id %}">
+          <div class="d-flex w-100 justify-content-between">
+            <h5 class="mb-1">Order #{{ order.id }}</h5>
+            <small>{{ order.created_at|date:"M j, Y H:i" }}</small>
+          </div>
+          <p class="mb-1">Total: <strong class="text-success">${{ order.total }}</strong> — Status: {{ order.get_status_display }}</p>
+          <small>Payment ref: {{ order.payment_reference }}</small>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>You have no orders yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

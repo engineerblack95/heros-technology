@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}About Us | E-Shop{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <!-- 💚 Intro -->
+  <section class="text-center mb-5">
+    <h1 class="fw-bold text-success mb-2">About <span class="text-dark">E-Shop</span></h1>
+    <p class="lead text-muted mx-auto" style="max-width:900px;">
+      Welcome to <strong>E-Shop</strong> — your trusted online marketplace for quality electronic devices and accessories.
+      We connect customers with great products, secure checkout and a smooth shopping experience.
+    </p>
+  </section>
+
+  <!-- 🏢 Who we are -->
+  <section class="main-wrapper mb-5">
+    <h3 class="fw-bold text-success mb-3"><i class="bi bi-people-fill me-2"></i>Who We Are</h3>
+    <p>
+      E-Shop is built to make buying electronics simple and trustworthy. Our team focuses on product quality,
+      responsive customer service, and a secure checkout experience. We strive to offer reliable devices at
+      competitive prices with an easy-to-use interface.
+    </p>
+  </section>
+
+  <!-- 🎯 Vision & Mission -->
+  <section class="row g-4 mb-5">
+    <div class="col-md-6">
+      <div class="main-wrapper h-100">
+        <h4 class="fw-bold text-success mb-2"><i class="bi bi-eye-fill me-2"></i>Our Vision</h4>
+        <p>To be the preferred online electronics marketplace delivering convenience, value and trust to customers.</p>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="main-wrapper h-100">
+        <h4 class="fw-bold text-success mb-2"><i class="bi bi-flag-fill me-2"></i>Our Mission</h4>
+        <p>To simplify online shopping by offering quality products, clear information, and secure transactions.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 💡 What we offer -->
+  <section class="main-wrapper mb-5">
+    <h3 class="fw-bold text-success mb-3"><i class="bi bi-box-seam me-2"></i>What We Offer</h3>
+    <div class="row">
+      <div class="col-md-6">
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item"><i class="bi bi-check-circle-fill text-success me-2"></i>Wide range of electronics</li>
+          <li class="list-group-item"><i class="bi bi-check-circle-fill text-success me-2"></i>Fast & secure checkout</li>
+        </ul>
+      </div>
+      <div class="col-md-6">
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item"><i class="bi bi-check-circle-fill text-success me-2"></i>Responsive customer support</li>
+          <li class="list-group-item"><i class="bi bi-check-circle-fill text-success me-2"></i>Transparent returns & policies</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+ <!-- 👥 Team Members (Dynamic from DB) -->
+<section class="mb-5">
+  <h3 class="fw-bold text-success mb-3"><i class="bi bi-people me-2"></i>Meet the Team</h3>
+  <p class="text-muted mb-4">A dedicated team working to make your shopping better.</p>
+
+  <div class="row g-4">
+    {% for member in team %}
+      <div class="col-sm-6 col-md-4 col-lg-3">
+        <div class="card h-100 text-center border-0 shadow-sm product-card">
+          {% if member.image %}
+            <img src="{{ member.image.url }}" alt="{{ member.name }}"
+                 class="card-img-top rounded-circle mx-auto d-block mt-3"
+                 style="width:120px; height:120px; object-fit:cover;">
+          {% else %}
+            <img src="{% static 'images/no-image.png' %}" alt="No image"
+                 class="card-img-top rounded-circle mx-auto d-block mt-3"
+                 style="width:120px; height:120px; object-fit:cover;">
+          {% endif %}
+          <div class="card-body">
+            <h5 class="card-title mb-0">{{ member.name }}</h5>
+            <small class="text-muted d-block mb-2">{{ member.role }}</small>
+            <p class="small text-muted">{{ member.bio }}</p>
+            <div>
+              {% if member.linkedin %}
+                <a href="{{ member.linkedin }}" class="btn btn-sm btn-outline-success me-1" target="_blank">
+                  <i class="bi bi-linkedin"></i>
+                </a>
+              {% endif %}
+              {% if member.email %}
+                <a href="mailto:{{ member.email }}" class="btn btn-sm btn-outline-secondary">
+                  <i class="bi bi-envelope"></i>
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-center text-muted">No team members added yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+
+</div>
+{% endblock %}

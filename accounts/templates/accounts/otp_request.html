@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Login with OTP | Heros Technology Ltd{% endblock %}
+
+{% block content %}
+<div class="container py-5 d-flex justify-content-center align-items-center" style="min-height: 85vh;">
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow-lg border-0 rounded-4 p-4">
+      <div class="text-center mb-4">
+        <!-- Company Logo -->
+        <img src="{% static 'images/heros-image.png' %}" alt="Heros Technology Ltd" height="80" style="height: 80px; width: auto; margin-bottom: 15px;">
+        <h3 class="fw-bold text-success">Login with OTP 🔐</h3>
+        <p class="text-muted mb-0">Enter your registered email address to receive your OTP.</p>
+      </div>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="id_email" class="form-label fw-semibold">Email Address</label>
+          {{ form.email }}
+          {% if form.email.errors %}
+            <div class="text-danger small mt-1">{{ form.email.errors }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-success w-100 py-2 fw-semibold shadow-sm">
+          Send OTP ✉️
+        </button>
+      </form>
+
+      <p class="mt-4 text-center text-muted">
+        Don't have an account?
+        <a href="{% url 'accounts:signup' %}" class="fw-semibold text-success text-decoration-none">
+          Create one now
+        </a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Apply Bootstrap-friendly styling to Django form fields */
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: #198754;
+    box-shadow: 0 0 0 0.15rem rgba(25, 135, 84, 0.25);
+    outline: none;
+  }
+  
+  /* Logo animation on hover */
+  .text-center img {
+    transition: transform 0.3s ease;
+  }
+  
+  .text-center img:hover {
+    transform: scale(1.05);
+  }
+  
+  /* Card hover effect */
+  .card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 30px rgba(0, 0, 0, 0.15) !important;
+  }
+</style>
+{% endblock %}

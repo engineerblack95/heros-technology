@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Track Order — E-Shop{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+
+      <div class="card rounded-4 shadow-sm">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">Track your Order 🧾</h5>
+        </div>
+
+        <div class="card-body">
+          <form method="post" class="mb-3">
+            {% csrf_token %}
+            <div class="mb-3">
+              {{ form.tracking_number.label_tag }}
+              {{ form.tracking_number }}
+              {% if form.tracking_number.errors %}
+                <div class="text-danger small mt-1">
+                  {{ form.tracking_number.errors }}
+                </div>
+              {% endif %}
+            </div>
+            <button class="btn btn-success">Track</button>
+          </form>
+
+          {% if order %}
+            <div class="mt-4">
+              <h6>Status: <span class="badge {% if order.status == 'paid' %}bg-success{% elif order.status == 'pending' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                {{ order.get_status_display }}
+              </span></h6>
+
+              <p class="small text-muted">Placed: {{ order.created_at }}</p>
+
+              {% if not safe %}
+                <!-- Owner view: show details -->
+                <p><strong>Order ID:</strong> {{ order.id }}</p>
+                <p><strong>Payment reference:</strong> {{ order.payment_reference }}</p>
+                <p><strong>Customer:</strong> {{ order.full_name }} — {{ order.email }}</p>
+                <p><strong>Shipping address:</strong> {{ order.shipping_address|default:"—" }}</p>
+              {% else %}
+                <!-- Safe view for anonymous: do not show PII -->
+                <p class="text-muted small">Showing non-sensitive order details for tracking purposes.</p>
+              {% endif %}
+
+              <hr>
+
+              <h6>Items</h6>
+              <ul class="list-group mb-3">
+                {% for item in order.items.all %}
+                  <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                      <strong>{{ item.product_name }}</strong><br>
+                      <small class="text-muted">Qty: {{ item.quantity }} • Unit: ${{ item.unit_price }}</small>
+                    </div>
+                    <span class="fw-bold">${{ item.line_total }}</span>
+                  </li>
+                {% endfor %}
+              </ul>
+
+              <div class="text-end">
+                <p class="mb-0">Total: <strong class="text-success">${{ order.total }}</strong></p>
+              </div>
+
+            </div>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
