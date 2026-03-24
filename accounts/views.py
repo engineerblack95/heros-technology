@@ -165,19 +165,27 @@ def otp_verify_view(request):
 
 
 # ----------------------------
-# 🏠 Dashboard (Enhanced)
+# 🏠 Dashboard (Updated with Redirect Logic)
 # ----------------------------
 @login_required
 def dashboard_view(request):
     """
-    Client dashboard:
-      - Profile info
-      - Recent orders (latest 5)
-      - Total spent across paid orders
-      - Number of orders
-      - Cart summary (from database)
+    Redirect to appropriate dashboard based on user type:
+    - If user is an approved supplier -> Supplier Dashboard
+    - If user is admin -> Admin Dashboard
+    - Otherwise -> Customer Dashboard
     """
     user = request.user
+    
+    # ✅ Check if user is an approved supplier
+    if hasattr(user, 'supplier_profile') and user.supplier_profile.status == 'approved':
+        return redirect('suppliers:dashboard')
+    
+    # ✅ Check if user is admin/staff
+    if user.is_staff:
+        return redirect('orders:admin_dashboard')
+    
+    # ✅ Otherwise, show customer dashboard
     profile = getattr(user, 'profile', None)
 
     # Orders for this user

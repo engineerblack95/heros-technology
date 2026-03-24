@@ -10,7 +10,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ⚙️ SECURITY
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-your-secret-key-here')
 DEBUG = True
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']  # ✅ Always include localhost for local dev
+ALLOWED_HOSTS = ['localhost', '127.0.0.1']  # Always include localhost for local dev
+
 
 # ⚙️ INSTALLED APPS
 INSTALLED_APPS = [
@@ -32,8 +33,8 @@ INSTALLED_APPS = [
     'orders.apps.OrdersConfig',
     'cart.apps.CartConfig',
     'pages.apps.PagesConfig',
-     'payments.apps.PaymentsConfig',
-     'suppliers.apps.SuppliersConfig', 
+    'payments.apps.PaymentsConfig',
+    'suppliers.apps.SuppliersConfig', 
 ]
 
 # ⚙️ MIDDLEWARE
@@ -107,7 +108,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                 'cart.context_processors.cart',
+                'cart.context_processors.cart',
             ],
         },
     },

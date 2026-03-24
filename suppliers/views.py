@@ -6,6 +6,8 @@ from django.db import transaction
 from django.core.paginator import Paginator
 from django.utils import timezone
 from django.http import JsonResponse
+from django.db.models import Sum 
+from decimal import Decimal
 from .models import (
     SupplierProfile, SupplierProduct, SupplierOrder, 
     SupplierWithdrawal, SupplierNotification
@@ -92,33 +94,72 @@ def application_status(request):
 @login_required
 @check_supplier_access
 def supplier_dashboard(request):
-    """Supplier dashboard"""
+    """Supplier dashboard with accurate statistics"""
     
     supplier = request.user.supplier_profile
     
-    # ✅ FIX: Get the full queryset first
+    # ========== PRODUCT STATISTICS ==========
     all_products = supplier.products.all()
-    
-    # Calculate stats using the full queryset
     total_products = all_products.count()
     active_products = all_products.filter(status='approved').count()
     pending_products = all_products.filter(status='pending').count()
-    
-    # Then take slice for display
+    rejected_products = all_products.filter(status='rejected').count()
     products = all_products[:10]
-    recent_orders = supplier.orders.all()[:5]
+    
+    # ========== ORDER STATISTICS ==========
+    all_orders = supplier.orders.all()
+    total_orders = all_orders.count()
+    total_earnings = all_orders.aggregate(total=Sum('supplier_earnings'))['total'] or Decimal('0.00')
+    total_sales = all_orders.filter(status='delivered').aggregate(total=Sum('total_amount'))['total'] or Decimal('0.00')
+    
+    # Orders by status
+    pending_orders = all_orders.filter(status='pending').count()
+    processing_orders = all_orders.filter(status='processing').count()
+    shipped_orders = all_orders.filter(status='shipped').count()
+    delivered_orders = all_orders.filter(status='delivered').count()
+    cancelled_orders = all_orders.filter(status='cancelled').count()
+    
+    recent_orders = all_orders[:5]
+    
+    # ========== NOTIFICATIONS ==========
     notifications = supplier.notifications.filter(is_read=False)[:5]
+    unread_count = supplier.notifications.filter(is_read=False).count()
+    
+    # ========== WITHDRAWAL STATISTICS ==========
+    pending_withdrawals = supplier.withdrawals.filter(status='pending').count()
+    completed_withdrawals = supplier.withdrawals.filter(status='completed').count()
+    total_withdrawn = supplier.withdrawals.filter(status='completed').aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
     
     context = {
         'supplier': supplier,
+        
+        # Product stats
         'products': products,
-        'recent_orders': recent_orders,
-        'notifications': notifications,
         'total_products': total_products,
         'active_products': active_products,
         'pending_products': pending_products,
-        'total_earned': supplier.total_earned,
+        'rejected_products': rejected_products,
+        
+        # Order stats
+        'recent_orders': recent_orders,
+        'total_orders': total_orders,
+        'total_earned': total_earnings,
+        'total_sales': total_sales,
         'balance': supplier.balance,
+        'pending_orders': pending_orders,
+        'processing_orders': processing_orders,
+        'shipped_orders': shipped_orders,
+        'delivered_orders': delivered_orders,
+        'cancelled_orders': cancelled_orders,
+        
+        # Notification stats
+        'notifications': notifications,
+        'unread_count': unread_count,
+        
+        # Withdrawal stats
+        'pending_withdrawals': pending_withdrawals,
+        'completed_withdrawals': completed_withdrawals,
+        'total_withdrawn': total_withdrawn,
     }
     return render(request, 'suppliers/dashboard.html', context)
 
@@ -136,9 +177,18 @@ def supplier_products(request):
     page = request.GET.get('page')
     products_page = paginator.get_page(page)
     
+    # Calculate stats
+    total_products = all_products.count()
+    approved_count = all_products.filter(status='approved').count()
+    pending_count = all_products.filter(status='pending').count()
+    rejected_count = all_products.filter(status='rejected').count()
+    
     context = {
         'products': products_page,
-        'total_products': all_products.count(),
+        'total_products': total_products,
+        'approved_count': approved_count,
+        'pending_count': pending_count,
+        'rejected_count': rejected_count,
     }
     return render(request, 'suppliers/products.html', context)
 
@@ -245,10 +295,19 @@ def edit_product(request, product_id):
 @login_required
 @check_supplier_access
 def supplier_orders(request):
-    """List supplier orders"""
+    """List supplier orders with statistics"""
     
     supplier = request.user.supplier_profile
     all_orders = supplier.orders.all()
+    
+    # Calculate statistics
+    total_orders = all_orders.count()
+    total_earnings = all_orders.aggregate(total=Sum('supplier_earnings'))['total'] or Decimal('0.00')
+    pending_orders = all_orders.filter(status='pending').count()
+    processing_orders = all_orders.filter(status='processing').count()
+    shipped_orders = all_orders.filter(status='shipped').count()
+    delivered_orders = all_orders.filter(status='delivered').count()
+    cancelled_orders = all_orders.filter(status='cancelled').count()
     
     # Pagination
     paginator = Paginator(all_orders, 20)
@@ -257,6 +316,13 @@ def supplier_orders(request):
     
     context = {
         'orders': orders_page,
+        'total_orders': total_orders,
+        'total_earnings': total_earnings,
+        'pending_orders': pending_orders,
+        'processing_orders': processing_orders,
+        'shipped_orders': shipped_orders,
+        'delivered_orders': delivered_orders,
+        'cancelled_orders': cancelled_orders,
     }
     return render(request, 'suppliers/orders.html', context)
 
@@ -269,8 +335,12 @@ def order_detail(request, order_id):
     supplier = request.user.supplier_profile
     supplier_order = get_object_or_404(SupplierOrder, id=order_id, supplier=supplier)
     
+    # Get the original order items that belong to this supplier
+    order_items = supplier_order.order.items.all()
+    
     context = {
         'order': supplier_order,
+        'order_items': order_items,
     }
     return render(request, 'suppliers/order_detail.html', context)
 
@@ -339,13 +409,22 @@ def withdrawal_request(request):
 @login_required
 @check_supplier_access
 def withdrawals(request):
-    """List withdrawal history"""
+    """List withdrawal history with statistics"""
     
     supplier = request.user.supplier_profile
     all_withdrawals = supplier.withdrawals.all()
     
+    # Calculate statistics
+    total_withdrawn = all_withdrawals.filter(status='completed').aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
+    pending_amount = all_withdrawals.filter(status='pending').aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
+    processing_amount = all_withdrawals.filter(status='processing').aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
+    
     context = {
         'withdrawals': all_withdrawals,
+        'total_withdrawn': total_withdrawn,
+        'pending_amount': pending_amount,
+        'processing_amount': processing_amount,
+        'available_balance': supplier.balance,
     }
     return render(request, 'suppliers/withdrawals.html', context)
 
@@ -386,14 +465,18 @@ def supplier_analytics(request):
             created_at__gte=month_start,
             created_at__lt=month_end,
             status='delivered'
-        ).aggregate(total=Sum('supplier_earnings'))['total'] or 0
+        ).aggregate(total=Sum('supplier_earnings'))['total'] or Decimal('0.00')
         monthly_sales.append({
             'month': month_start.strftime('%b %Y'),
             'total': float(total)
         })
     
+    # Get top selling products
+    top_products = supplier.products.filter(status='approved').order_by('-stock_quantity')[:5]
+    
     context = {
         'supplier': supplier,
         'monthly_sales': monthly_sales,
+        'top_products': top_products,
     }
     return render(request, 'suppliers/analytics.html', context)

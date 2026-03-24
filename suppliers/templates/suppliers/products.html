@@ -52,15 +52,82 @@
                             <td class="fw-bold">${{ product.base_price }}</td>
                             <td>{{ product.stock_quantity }}</td>
                             <td>
+                                <!-- Status Badge -->
                                 <span class="badge bg-{% if product.status == 'approved' %}success{% elif product.status == 'pending' %}warning{% elif product.status == 'rejected' %}danger{% else %}secondary{% endif %} px-3 py-2">
                                     {{ product.get_status_display }}
                                 </span>
+                                
+                                <!-- Status Details -->
+                                {% if product.status == 'pending' %}
+                                    <div class="mt-1">
+                                        <small class="text-muted d-flex align-items-center">
+                                            <i class="bi bi-clock-history me-1"></i>
+                                            Awaiting admin review
+                                        </small>
+                                        <small class="text-muted d-block">
+                                            <i class="bi bi-info-circle me-1"></i>
+                                            Review usually takes 24-48 hours
+                                        </small>
+                                    </div>
+                                {% elif product.status == 'approved' %}
+                                    <div class="mt-1">
+                                        <small class="text-success d-flex align-items-center">
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Approved on {{ product.approved_at|date:"M d, Y" }}
+                                        </small>
+                                        <small class="text-muted d-block">
+                                            <i class="bi bi-eye me-1"></i>
+                                            Live on site
+                                        </small>
+                                    </div>
+                                {% elif product.status == 'rejected' %}
+                                    <div class="mt-1">
+                                        <small class="text-danger d-flex align-items-center">
+                                            <i class="bi bi-exclamation-triangle me-1"></i>
+                                            Not approved
+                                        </small>
+                                        {% if product.rejection_reason %}
+                                        <small class="text-danger d-block">
+                                            <i class="bi bi-chat-text me-1"></i>
+                                            Reason: {{ product.rejection_reason }}
+                                        </small>
+                                        {% endif %}
+                                        <small class="text-muted d-block mt-1">
+                                            <i class="bi bi-arrow-repeat me-1"></i>
+                                            Edit and resubmit for review
+                                        </small>
+                                    </div>
+                                {% endif %}
                             </td>
-                            <td>{{ product.created_at|date:"M d, Y" }}</td>
                             <td>
-                                <a href="{% url 'suppliers:edit_product' product.id %}" class="btn btn-sm btn-outline-primary me-1">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
+                                <div class="small">
+                                    <div>{{ product.created_at|date:"M d, Y" }}</div>
+                                    {% if product.approved_at and product.status == 'approved' %}
+                                        <div class="text-success small">Approved: {{ product.approved_at|date:"M d, Y" }}</div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <!-- View on Site (only for approved products) -->
+                                    {% if product.status == 'approved' %}
+                                    <a href="{% url 'products:product_detail' product.product.id %}" class="btn btn-sm btn-outline-success me-1" target="_blank" title="View on site">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    {% endif %}
+                                    
+                                    <!-- Edit Button -->
+                                    <a href="{% url 'suppliers:edit_product' product.id %}" class="btn btn-sm btn-outline-primary me-1" title="Edit product">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    
+                                    <!-- Resubmit Button (for rejected products) -->
+                                    {% if product.status == 'rejected' %}
+                                    <a href="{% url 'suppliers:edit_product' product.id %}" class="btn btn-sm btn-outline-warning" title="Edit and resubmit">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
                             </td>
                         </tr>
                         {% empty %}
@@ -96,6 +163,38 @@
                 </ul>
             </nav>
             {% endif %}
+        </div>
+    </div>
+    
+    <!-- Status Legend Card -->
+    <div class="card border-0 shadow-sm rounded-4 mt-4">
+        <div class="card-header bg-white border-0 pt-4 px-4">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-info-circle me-2"></i>
+                Product Status Guide
+            </h5>
+        </div>
+        <div class="card-body p-4">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-warning px-3 py-2 me-2">Pending</span>
+                        <span class="small">Awaiting admin approval. Your product will be reviewed within 24-48 hours.</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success px-3 py-2 me-2">Approved</span>
+                        <span class="small">Product is live on the site and available for customers to purchase.</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-danger px-3 py-2 me-2">Rejected</span>
+                        <span class="small">Product needs changes. Check the reason, edit, and resubmit.</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

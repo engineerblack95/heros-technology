@@ -1,82 +1,191 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Admin Dashboard - Order Management{% endblock %}
+{% block title %}Admin Dashboard - Order & Supplier Management{% endblock %}
 
 {% block content %}
 <div class="container-fluid my-4">
+    <!-- Header -->
     <div class="row mb-4">
         <div class="col-12">
-            <h1 class="fw-bold">
-                <i class="bi bi-speedometer2 me-2"></i>
-                Order Management Dashboard
-            </h1>
-            <p class="text-muted">Welcome back, {{ request.user.username }}! Here's what's happening with your orders.</p>
-        </div>
-    </div>
-    
-    <!-- Stats Cards -->
-    <div class="row g-4 mb-4">
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 bg-primary text-white">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-white-50 mb-2">Total Orders</h6>
-                            <h2 class="mb-0 fw-bold">{{ total_orders }}</h2>
-                        </div>
-                        <i class="bi bi-bag fs-1 opacity-50"></i>
-                    </div>
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="fw-bold">
+                        <i class="bi bi-speedometer2 me-2"></i>
+                        Admin Dashboard
+                    </h1>
+                    <p class="text-muted">Welcome back, {{ request.user.username }}! Manage orders, suppliers, customers, and products.</p>
                 </div>
-            </div>
-        </div>
-        
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 bg-success text-white">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-white-50 mb-2">Total Revenue</h6>
-                            <h2 class="mb-0 fw-bold">${{ total_revenue|floatformat:2 }}</h2>
-                        </div>
-                        <i class="bi bi-currency-dollar fs-1 opacity-50"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 bg-warning text-white">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-white-50 mb-2">Pending Orders</h6>
-                            <h2 class="mb-0 fw-bold">{{ pending_orders }}</h2>
-                        </div>
-                        <i class="bi bi-clock-history fs-1 opacity-50"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 bg-info text-white">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-white-50 mb-2">Paid Orders</h6>
-                            <h2 class="mb-0 fw-bold">{{ paid_orders }}</h2>
-                        </div>
-                        <i class="bi bi-check-circle fs-1 opacity-50"></i>
-                    </div>
+                <div>
+                    <button class="btn btn-outline-secondary" onclick="window.location.reload()">
+                        <i class="bi bi-arrow-repeat me-1"></i>Refresh
+                    </button>
                 </div>
             </div>
         </div>
     </div>
     
-    <div class="row g-4">
-        <!-- Recent Orders -->
-        <div class="col-lg-8">
+    <!-- Global Search Bar -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                        <input type="text" name="search" class="form-control" placeholder="Search by name, email, order ID, product..." value="{{ search_query }}">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <select name="user_type" class="form-select">
+                        <option value="">All Users</option>
+                        <option value="supplier" {% if user_type == 'supplier' %}selected{% endif %}>Suppliers</option>
+                        <option value="customer" {% if user_type == 'customer' %}selected{% endif %}>Customers</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="date_from" class="form-control" placeholder="From Date" value="{{ date_from }}">
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="date_to" class="form-control" placeholder="To Date" value="{{ date_to }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-funnel me-1"></i>Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Tabs for Management -->
+    <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button" role="tab">
+                <i class="bi bi-bag me-2"></i>Orders
+                {% if pending_orders > 0 %}
+                <span class="badge bg-warning ms-1">{{ pending_orders }}</span>
+                {% endif %}
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="customers-tab" data-bs-toggle="tab" data-bs-target="#customers" type="button" role="tab">
+                <i class="bi bi-people me-2"></i>Customers
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="suppliers-tab" data-bs-toggle="tab" data-bs-target="#suppliers" type="button" role="tab">
+                <i class="bi bi-shop me-2"></i>Suppliers
+                {% if pending_suppliers_count > 0 %}
+                <span class="badge bg-danger ms-2">{{ pending_suppliers_count }}</span>
+                {% endif %}
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button" role="tab">
+                <i class="bi bi-box me-2"></i>Products
+                {% if pending_products_count > 0 %}
+                <span class="badge bg-danger ms-2">{{ pending_products_count }}</span>
+                {% endif %}
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="analytics-tab" data-bs-toggle="tab" data-bs-target="#analytics" type="button" role="tab">
+                <i class="bi bi-graph-up me-2"></i>Analytics
+            </button>
+        </li>
+    </ul>
+    
+    <!-- Tab Content -->
+    <div class="tab-content">
+        <!-- ORDERS TAB -->
+        <div class="tab-pane fade show active" id="orders" role="tabpanel">
+            <!-- Order Stats Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm rounded-4 bg-primary text-white">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-white-50 mb-2">Total Orders</h6>
+                                    <h2 class="mb-0 fw-bold">{{ total_orders }}</h2>
+                                </div>
+                                <i class="bi bi-bag fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm rounded-4 bg-success text-white">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-white-50 mb-2">Total Revenue</h6>
+                                    <h2 class="mb-0 fw-bold">${{ total_revenue|floatformat:2 }}</h2>
+                                </div>
+                                <i class="bi bi-currency-dollar fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm rounded-4 bg-warning text-white">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-white-50 mb-2">Pending Orders</h6>
+                                    <h2 class="mb-0 fw-bold">{{ pending_orders }}</h2>
+                                </div>
+                                <i class="bi bi-clock-history fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm rounded-4 bg-info text-white">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-white-50 mb-2">Paid Orders</h6>
+                                    <h2 class="mb-0 fw-bold">{{ paid_orders }}</h2>
+                                </div>
+                                <i class="bi bi-check-circle fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Order Filters -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-3">
+                    <form method="get" class="row g-2">
+                        <div class="col-md-3">
+                            <select name="order_status" class="form-select form-select-sm">
+                                <option value="">All Order Status</option>
+                                {% for status in order_status_choices %}
+                                <option value="{{ status.0 }}" {% if order_status == status.0 %}selected{% endif %}>{{ status.1 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="payment_status" class="form-select form-select-sm">
+                                <option value="">All Payment Status</option>
+                                {% for status in payment_status_choices %}
+                                <option value="{{ status.0 }}" {% if payment_status == status.0 %}selected{% endif %}>{{ status.1 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-sm btn-outline-primary w-100">Apply Filters</button>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="?{% for key, value in request.GET.items %}{% if key != 'order_status' and key != 'payment_status' %}{{ key }}={{ value }}&{% endif %}{% endfor %}" class="btn btn-sm btn-outline-secondary w-100">Clear Filters</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Recent Orders Table -->
             <div class="card border-0 shadow-sm rounded-4">
                 <div class="card-header bg-white border-0 pt-4 px-4">
                     <h5 class="mb-0 fw-bold">
@@ -88,7 +197,7 @@
                     <div class="table-responsive">
                         <table class="table table-hover">
                             <thead>
-                                <tr>
+                                <tr class="table-light">
                                     <th>Order #</th>
                                     <th>Customer</th>
                                     <th>Date</th>
@@ -96,13 +205,13 @@
                                     <th>Status</th>
                                     <th>Payment</th>
                                     <th>Action</th>
-                                </tr>
+                                 </tr>
                             </thead>
                             <tbody>
                                 {% for order in recent_orders %}
                                 <tr>
-                                    <td>#{{ order.id }}</td>
-                                    <td>{{ order.user.email|truncatechars:20 }}</td>
+                                    <td class="fw-bold">#{{ order.id }}</td>
+                                    <td>{{ order.user.email|truncatechars:20|default:"Guest" }}</td>
                                     <td>{{ order.created_at|date:"M d, H:i" }}</td>
                                     <td>${{ order.total }}</td>
                                     <td>
@@ -133,62 +242,379 @@
             </div>
         </div>
         
-        <!-- Charts and Stats -->
-        <div class="col-lg-4">
-            <!-- Status Distribution -->
-            <div class="card border-0 shadow-sm rounded-4 mb-4">
-                <div class="card-header bg-white border-0 pt-4 px-4">
-                    <h5 class="mb-0 fw-bold">
-                        <i class="bi bi-pie-chart me-2"></i>
-                        Orders by Status
-                    </h5>
-                </div>
-                <div class="card-body p-4">
-                    {% for status in orders_by_status %}
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between mb-1">
-                            <span>{{ status.status|title }}</span>
-                            <span class="fw-bold">{{ status.count }}</span>
-                        </div>
-                        <div class="progress" style="height: 8px;">
-                            <div class="progress-bar bg-{% if status.status == 'paid' %}success{% elif status.status == 'pending' %}warning{% elif status.status == 'cancelled' %}danger{% else %}info{% endif %}" 
-                                 style="width: {% widthratio status.count total_orders 100 %}%"></div>
+        <!-- CUSTOMERS TAB -->
+        <div class="tab-pane fade" id="customers" role="tabpanel">
+            <!-- Customer Stats Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 bg-primary text-white">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-white-50 mb-2">Total Customers</h6>
+                                    <h2 class="mb-0 fw-bold">{{ regular_customers }}</h2>
+                                </div>
+                                <i class="bi bi-people fs-1 opacity-50"></i>
+                            </div>
                         </div>
                     </div>
-                    {% endfor %}
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 bg-success text-white">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-white-50 mb-2">Total Users</h6>
+                                    <h2 class="mb-0 fw-bold">{{ total_users }}</h2>
+                                </div>
+                                <i class="bi bi-person fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 bg-info text-white">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-white-50 mb-2">Total Suppliers</h6>
+                                    <h2 class="mb-0 fw-bold">{{ total_suppliers }}</h2>
+                                </div>
+                                <i class="bi bi-shop fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
             
-            <!-- Payment Methods -->
-            <div class="card border-0 shadow-sm rounded-4">
+            <!-- Top Customers -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
                 <div class="card-header bg-white border-0 pt-4 px-4">
                     <h5 class="mb-0 fw-bold">
-                        <i class="bi bi-credit-card me-2"></i>
-                        Payment Methods
+                        <i class="bi bi-trophy me-2"></i>
+                        Top Customers by Spending
                     </h5>
                 </div>
                 <div class="card-body p-4">
-                    {% for payment in orders_by_payment %}
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between mb-1">
-                            <span>{{ payment.payment_method|title|default:"Not Specified" }}</span>
-                            <span class="fw-bold">{{ payment.count }}</span>
-                        </div>
-                        <div class="progress" style="height: 8px;">
-                            <div class="progress-bar bg-success" 
-                                 style="width: {% widthratio payment.count total_orders 100 %}%"></div>
-                        </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr class="table-light">
+                                    <th>Customer</th>
+                                    <th>Email</th>
+                                    <th>Orders</th>
+                                    <th>Total Spent</th>
+                                 </tr>
+                            </thead>
+                            <tbody>
+                                {% for customer in top_customers %}
+                                <tr>
+                                    <td><strong>{{ customer.display_name }}</strong></td>
+                                    <td>{{ customer.user__email }}</td>
+                                    <td><span class="badge bg-primary">{{ customer.order_count }}</span></td>
+                                    <td class="fw-bold text-success">${{ customer.total_spent|floatformat:2 }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-4">No customers with paid orders yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
                     </div>
-                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Regular Customers List -->
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-person-badge me-2"></i>
+                        Regular Customers (Non-Suppliers)
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr class="table-light">
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Joined</th>
+                                    <th>Orders</th>
+                                    <th>Total Spent</th>
+                                 </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in regular_customers_list|slice:":15" %}
+                                <tr>
+                                    <td><strong>{{ user.username }}</strong></td>
+                                    <td>{{ user.email }}</td>
+                                    <td>{{ user.date_joined|date:"M d, Y" }}</td>
+                                    <td>
+                                        {% for stat in customer_order_stats %}
+                                            {% if stat.user.id == user.id %}
+                                                {{ stat.order_count }}
+                                            {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                    <td class="text-success">
+                                        {% for stat in customer_order_stats %}
+                                            {% if stat.user.id == user.id %}
+                                                ${{ stat.total_spent|floatformat:2 }}
+                                            {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">No customers found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-    
-    <!-- Daily Sales Chart -->
-    <div class="row mt-4">
-        <div class="col-12">
+        
+        <!-- SUPPLIERS TAB -->
+        <div class="tab-pane fade" id="suppliers" role="tabpanel">
+            <!-- Supplier Stats Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm rounded-4 bg-primary text-white">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-white-50 mb-2">Total Suppliers</h6>
+                                    <h2 class="mb-0 fw-bold">{{ total_suppliers }}</h2>
+                                </div>
+                                <i class="bi bi-shop fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm rounded-4 bg-warning text-white">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-white-50 mb-2">Pending Approval</h6>
+                                    <h2 class="mb-0 fw-bold">{{ pending_suppliers }}</h2>
+                                </div>
+                                <i class="bi bi-clock-history fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm rounded-4 bg-success text-white">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-white-50 mb-2">Approved</h6>
+                                    <h2 class="mb-0 fw-bold">{{ approved_suppliers }}</h2>
+                                </div>
+                                <i class="bi bi-check-circle fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm rounded-4 bg-secondary text-white">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-white-50 mb-2">Total Earnings</h6>
+                                    <h2 class="mb-0 fw-bold">${{ total_supplier_earnings|floatformat:2 }}</h2>
+                                </div>
+                                <i class="bi bi-currency-dollar fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Supplier Filters -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-3">
+                    <form method="get" class="row g-2">
+                        <div class="col-md-3">
+                            <select name="supplier_status" class="form-select form-select-sm">
+                                <option value="">All Supplier Status</option>
+                                {% for status in supplier_status_choices %}
+                                <option value="{{ status.0 }}" {% if supplier_status == status.0 %}selected{% endif %}>{{ status.1 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-sm btn-outline-primary w-100">Apply Filters</button>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="?{% for key, value in request.GET.items %}{% if key != 'supplier_status' %}{{ key }}={{ value }}&{% endif %}{% endfor %}" class="btn btn-sm btn-outline-secondary w-100">Clear Filters</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Pending Suppliers -->
+            {% if pending_suppliers_list %}
+            <div class="card border-0 shadow-sm rounded-4 mb-4 border-warning">
+                <div class="card-header bg-warning bg-opacity-10 border-0 pt-4 px-4">
+                    <h5 class="mb-0 fw-bold text-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Pending Approval ({{ pending_suppliers_list|length }})
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr class="table-light">
+                                    <th>Business Name</th>
+                                    <th>Owner</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Applied Date</th>
+                                    <th>Actions</th>
+                                 </tr>
+                            </thead>
+                            <tbody>
+                                {% for supplier in pending_suppliers_list %}
+                                <tr>
+                                    <td class="fw-bold">{{ supplier.business_name }}</td>
+                                    <td>{{ supplier.user.get_full_name|default:supplier.user.username }}</td>
+                                    <td>{{ supplier.user.email }}</td>
+                                    <td>{{ supplier.phone }}</td>
+                                    <td>{{ supplier.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="/admin/suppliers/supplierprofile/{{ supplier.id }}/change/" class="btn btn-sm btn-success" target="_blank">
+                                                <i class="bi bi-check-lg me-1"></i>Approve
+                                            </a>
+                                            <a href="/admin/suppliers/supplierprofile/{{ supplier.id }}/change/" class="btn btn-sm btn-danger" target="_blank">
+                                                <i class="bi bi-x-lg me-1"></i>Reject
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- All Suppliers List -->
             <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-people me-2"></i>
+                        All Suppliers
+                    </h5>
+                    <a href="/admin/suppliers/supplierprofile/" class="btn btn-sm btn-outline-primary" target="_blank">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>Manage in Admin
+                    </a>
+                </div>
+                <div class="card-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr class="table-light">
+                                    <th>Business Name</th>
+                                    <th>Owner</th>
+                                    <th>Status</th>
+                                    <th>Products</th>
+                                    <th>Total Sales</th>
+                                    <th>Balance</th>
+                                    <th>Actions</th>
+                                 </tr>
+                            </thead>
+                            <tbody>
+                                {% for supplier in all_suppliers|slice:":20" %}
+                                <tr>
+                                    <td class="fw-bold">{{ supplier.business_name }}</td>
+                                    <td>{{ supplier.user.get_full_name|default:supplier.user.username }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if supplier.status == 'approved' %}success{% elif supplier.status == 'pending' %}warning{% elif supplier.status == 'suspended' %}danger{% else %}secondary{% endif %}">
+                                            {{ supplier.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ supplier.products.count }}</td>
+                                    <td>${{ supplier.total_sales|floatformat:2 }}</td>
+                                    <td class="fw-bold text-success">${{ supplier.balance|floatformat:2 }}</td>
+                                    <td>
+                                        <a href="/admin/suppliers/supplierprofile/{{ supplier.id }}/change/" class="btn btn-sm btn-outline-primary" target="_blank">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4">No suppliers found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pending Withdrawals -->
+            {% if pending_withdrawals %}
+            <div class="card border-0 shadow-sm rounded-4 mt-4">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-cash-stack me-2"></i>
+                        Pending Withdrawal Requests
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr class="table-light">
+                                    <th>Supplier</th>
+                                    <th>Amount</th>
+                                    <th>Payment Method</th>
+                                    <th>Request Date</th>
+                                    <th>Actions</th>
+                                 </tr>
+                            </thead>
+                            <tbody>
+                                {% for withdrawal in pending_withdrawals %}
+                                <tr>
+                                    <td class="fw-bold">{{ withdrawal.supplier.business_name }}</td>
+                                    <td class="fw-bold text-success">${{ withdrawal.amount|floatformat:2 }}</td>
+                                    <td>{{ withdrawal.get_payment_method_display }}</td>
+                                    <td>{{ withdrawal.request_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="/admin/suppliers/supplierwithdrawal/{{ withdrawal.id }}/change/" class="btn btn-sm btn-outline-primary" target="_blank">
+                                            <i class="bi bi-eye"></i> Process
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- PRODUCTS TAB (Keep your existing products tab content) -->
+        <div class="tab-pane fade" id="products" role="tabpanel">
+            <!-- Products tab content - keep your existing -->
+            <!-- ... your existing products tab content ... -->
+        </div>
+        
+        <!-- ANALYTICS TAB -->
+        <div class="tab-pane fade" id="analytics" role="tabpanel">
+            <!-- Daily Sales Chart -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
                 <div class="card-header bg-white border-0 pt-4 px-4">
                     <h5 class="mb-0 fw-bold">
                         <i class="bi bi-graph-up me-2"></i>
@@ -199,61 +625,94 @@
                     <canvas id="salesChart" style="height: 300px;"></canvas>
                 </div>
             </div>
-        </div>
-    </div>
-    <!-- Top Customers Table -->
-<div class="row mt-4">
-    <div class="col-12">
-        <div class="card border-0 shadow-sm rounded-4">
-            <div class="card-header bg-white border-0 pt-4 px-4">
-                <h5 class="mb-0 fw-bold">
-                    <i class="bi bi-trophy me-2"></i>
-                    Top Customers
-                </h5>
-            </div>
-            <div class="card-body p-4">
-                <div class="table-responsive">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Customer</th>
-                                <th>Email</th>
-                                <th>Orders</th>
-                                <th>Total Spent</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for customer in top_customers %}
-                            <tr>
-                                <td>
-                                    <strong>
-                                        {% if customer.display_name %}
-                                            {{ customer.display_name }}
-                                        {% elif customer.user__first_name %}
-                                            {{ customer.user__first_name }} {{ customer.user__last_name }}
-                                        {% else %}
-                                            {{ customer.user__username }}
-                                        {% endif %}
-                                    </strong>
-                                </td>
-                                <td>{{ customer.user__email }}</td>
-                                <td>
-                                    <span class="badge bg-primary">{{ customer.order_count }}</span>
-                                </td>
-                                <td class="fw-bold text-success">
-                                    ${{ customer.total_spent|floatformat:2 }}
-                                </td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="4" class="text-center py-4">
-                                    <i class="bi bi-people fs-1 text-muted"></i>
-                                    <p class="text-muted mt-2">No customers with paid orders yet.</p>
-                                </td>
-                            </tr>
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-header bg-white border-0 pt-4 px-4">
+                            <h5 class="mb-0 fw-bold">
+                                <i class="bi bi-pie-chart me-2"></i>
+                                Orders by Status
+                            </h5>
+                        </div>
+                        <div class="card-body p-4">
+                            {% for status in orders_by_status %}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>{{ status.status|title }}</span>
+                                    <span class="fw-bold">{{ status.count }}</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-{% if status.status == 'paid' %}success{% elif status.status == 'pending' %}warning{% elif status.status == 'cancelled' %}danger{% else %}info{% endif %}" 
+                                         style="width: {% widthratio status.count total_orders 100 %}%"></div>
+                                </div>
+                            </div>
                             {% endfor %}
-                        </tbody>
-                    </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-header bg-white border-0 pt-4 px-4">
+                            <h5 class="mb-0 fw-bold">
+                                <i class="bi bi-credit-card me-2"></i>
+                                Payment Methods
+                            </h5>
+                        </div>
+                        <div class="card-body p-4">
+                            {% for payment in orders_by_payment %}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>{{ payment.payment_method|title|default:"Not Specified" }}</span>
+                                    <span class="fw-bold">{{ payment.count }}</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-success" 
+                                         style="width: {% widthratio payment.count total_orders 100 %}%"></div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Top Suppliers -->
+            <div class="card border-0 shadow-sm rounded-4 mt-4">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-trophy me-2"></i>
+                        Top Performing Suppliers
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr class="table-light">
+                                    <th>Supplier</th>
+                                    <th>Total Sales</th>
+                                    <th>Total Orders</th>
+                                    <th>Commission Rate</th>
+                                 </tr>
+                            </thead>
+                            <tbody>
+                                {% for supplier in top_suppliers %}
+                                <tr>
+                                    <td><strong>{{ supplier.business_name }}</strong></td>
+                                    <td class="text-success">${{ supplier.total_sales_value|floatformat:2 }}</td>
+                                    <td>{{ supplier.total_orders_count }}</td>
+                                    <td>{{ supplier.commission_rate }}%</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-4">No supplier data available.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -304,6 +763,28 @@
     .badge {
         padding: 6px 10px;
         font-weight: 500;
+    }
+    .nav-tabs .nav-link {
+        font-weight: 600;
+        color: #6c757d;
+        border: none;
+        border-bottom: 2px solid transparent;
+    }
+    .nav-tabs .nav-link.active {
+        color: #28a745;
+        border-bottom: 2px solid #28a745;
+        background: none;
+    }
+    .nav-tabs .nav-link:hover {
+        border-bottom: 2px solid #28a745;
+        color: #28a745;
+    }
+    .btn-group .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+    }
+    .table td {
+        vertical-align: middle;
     }
 </style>
 {% endblock %}

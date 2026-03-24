@@ -45,16 +45,25 @@
           <div class="card border-0 shadow-sm rounded-4 overflow-hidden product-card w-100 position-relative flex-fill">
 
             <!-- 🖼️ Product Image -->
-            {% if product.image_url %}
-              <img src="{{ product.image_url }}" alt="{{ product.name }}" class="card-img-top product-thumb">
-            {% else %}
-              <img src="{% static 'images/no-image.png' %}" alt="No image available" class="card-img-top product-thumb">
-            {% endif %}
-
-            <!-- 💰 Price Badge -->
-            <span class="badge bg-success position-absolute top-0 end-0 m-2 px-3 py-2 shadow-sm">
-              ${{ product.price }}
-            </span>
+            <div class="position-relative">
+              {% if product.image_url %}
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" class="card-img-top product-thumb">
+              {% else %}
+                <img src="{% static 'images/no-image.png' %}" alt="No image available" class="card-img-top product-thumb">
+              {% endif %}
+              
+              <!-- 💰 Price Badge -->
+              <span class="badge bg-success position-absolute top-0 end-0 m-2 px-3 py-2 shadow-sm">
+                ${{ product.price }}
+              </span>
+              
+              <!-- ✅ Supplier Badge (if product is from a supplier) -->
+              {% if product.supplier_product %}
+                <span class="badge bg-info position-absolute bottom-0 start-0 m-2 px-2 py-1 shadow-sm" style="font-size: 0.7rem;">
+                  <i class="bi bi-shop me-1"></i>Supplier
+                </span>
+              {% endif %}
+            </div>
 
             <!-- 🧾 Product Details -->
             <div class="card-body text-center d-flex flex-column justify-content-between">
@@ -104,10 +113,14 @@
     transform: scale(1.05);
   }
 
-  /* 🏷️ Price Badge */
+  /* 🏷️ Badge Styles */
   .badge {
     font-size: 0.9rem;
     border-radius: 10px;
+  }
+  .bg-info {
+    background-color: #0dcaf0 !important;
+    color: #000 !important;
   }
 
   /* 🛒 Buttons */
@@ -147,6 +160,10 @@
     .row.g-4 > div {
       padding-left: 0.6rem;
       padding-right: 0.6rem;
+    }
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.25rem 0.5rem;
     }
   }
 </style>

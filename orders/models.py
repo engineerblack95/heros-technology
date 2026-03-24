@@ -193,5 +193,72 @@ def track_order_changes(sender, instance, **kwargs):
         except sender.DoesNotExist:
             pass
 
+
+# ============== SUPPLIER ORDER SIGNAL ==============
+# This creates SupplierOrder records when a regular order is placed
+
+@receiver(post_save, sender=Order)
+def create_supplier_orders(sender, instance, created, **kwargs):
+    """
+    When an order is created, create SupplierOrder records for each supplier
+    whose products are in the order.
+    """
+    from suppliers.models import SupplierOrder, SupplierProduct
+    
+    if created:
+        # Group order items by supplier
+        supplier_items = {}
+        
+        for item in instance.items.all():
+            # Check if this product belongs to a supplier
+            try:
+                supplier_product = SupplierProduct.objects.get(product=item.product)
+                supplier = supplier_product.supplier
+                
+                if supplier.id not in supplier_items:
+                    supplier_items[supplier.id] = {
+                        'supplier': supplier,
+                        'items': [],
+                        'total': 0
+                    }
+                
+                line_total = item.unit_price * item.quantity
+                commission = line_total * (supplier.commission_rate / 100)
+                supplier_earnings = line_total - commission
+                
+                supplier_items[supplier.id]['items'].append(item)
+                supplier_items[supplier.id]['total'] += line_total
+                
+            except SupplierProduct.DoesNotExist:
+                # Regular product, not from supplier - skip
+                pass
+        
+        # Create SupplierOrder for each supplier
+        for supplier_id, data in supplier_items.items():
+            supplier = data['supplier']
+            total_amount = data['total']
+            commission = total_amount * (supplier.commission_rate / 100)
+            supplier_earnings = total_amount - commission
+            
+            # FIXED: Store the created SupplierOrder in a variable
+            supplier_order = SupplierOrder.objects.create(
+                order=instance,
+                supplier=supplier,
+                total_amount=total_amount,
+                commission=commission,
+                supplier_earnings=supplier_earnings,
+                status='pending'
+            )
+            
+            # Create notification for supplier about new order
+            from suppliers.models import SupplierNotification
+            SupplierNotification.objects.create(
+                supplier=supplier,
+                title="New Order Received",
+                message=f"You have received a new order (#{instance.id}) worth ${total_amount}. Please process it soon.",
+                link=f"/suppliers/orders/{supplier_order.id}/"  # FIXED: Now supplier_order is defined
+            )
+
+
 # Connect the pre_save signal
 pre_save.connect(track_order_changes, sender=Order)

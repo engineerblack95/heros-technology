@@ -69,14 +69,73 @@
         </div>
         
         <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-danger text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Rejected Products</h6>
+                            <h2 class="mb-0 fw-bold">{{ rejected_products|default:"0" }}</h2>
+                        </div>
+                        <i class="bi bi-x-circle fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Second Row Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3 col-sm-6">
             <div class="card border-0 shadow-sm rounded-4 bg-info text-white">
                 <div class="card-body p-4">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="text-white-50 mb-2">Total Earnings</h6>
-                            <h2 class="mb-0 fw-bold">${{ total_earned|floatformat:2|default:"0.00" }}</h2>
+                            <h6 class="text-white-50 mb-2">Total Sales</h6>
+                            <h2 class="mb-0 fw-bold">${{ total_sales|floatformat:2|default:"0.00" }}</h2>
                         </div>
-                        <i class="bi bi-currency-dollar fs-1 opacity-50"></i>
+                        <i class="bi bi-graph-up fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-secondary text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Total Orders</h6>
+                            <h2 class="mb-0 fw-bold">{{ total_orders|default:"0" }}</h2>
+                        </div>
+                        <i class="bi bi-bag fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-dark text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Commission Rate</h6>
+                            <h2 class="mb-0 fw-bold">{{ supplier.commission_rate }}%</h2>
+                        </div>
+                        <i class="bi bi-percent fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-success text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Available Balance</h6>
+                            <h2 class="mb-0 fw-bold">${{ balance|floatformat:2|default:"0.00" }}</h2>
+                        </div>
+                        <i class="bi bi-cash-stack fs-1 opacity-50"></i>
                     </div>
                 </div>
             </div>
@@ -84,7 +143,7 @@
     </div>
     
     <div class="row g-4">
-        <!-- Recent Products -->
+        <!-- Recent Products with Status -->
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm rounded-4">
                 <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
@@ -104,7 +163,7 @@
                                     <th>Stock</th>
                                     <th>Status</th>
                                     <th>Actions</th>
-                                </tr>
+                                 </tr>
                             </thead>
                             <tbody>
                                 {% for product in products %}
@@ -118,20 +177,48 @@
                                                     <i class="bi bi-image text-muted"></i>
                                                 </div>
                                             {% endif %}
-                                            <span>{{ product.product.name|truncatechars:30 }}</span>
+                                            <div>
+                                                <span>{{ product.product.name|truncatechars:30 }}</span>
+                                                {% if product.status == 'pending' %}
+                                                    <div class="small text-warning">
+                                                        <i class="bi bi-clock-history"></i> Awaiting review
+                                                    </div>
+                                                {% elif product.status == 'rejected' and product.rejection_reason %}
+                                                    <div class="small text-danger">
+                                                        <i class="bi bi-exclamation-triangle"></i> {{ product.rejection_reason|truncatechars:40 }}
+                                                    </div>
+                                                {% endif %}
+                                            </div>
                                         </div>
                                     </td>
                                     <td class="fw-bold">${{ product.base_price }}</td>
                                     <td>{{ product.stock_quantity }}</td>
                                     <td>
-                                        <span class="badge bg-{% if product.status == 'approved' %}success{% elif product.status == 'pending' %}warning{% elif product.status == 'rejected' %}danger{% else %}secondary{% endif %}">
+                                        <span class="badge bg-{% if product.status == 'approved' %}success{% elif product.status == 'pending' %}warning{% elif product.status == 'rejected' %}danger{% else %}secondary{% endif %} px-3 py-2">
                                             {{ product.get_status_display }}
                                         </span>
+                                        {% if product.status == 'approved' and product.approved_at %}
+                                            <small class="text-success d-block mt-1">
+                                                Approved: {{ product.approved_at|date:"M d" }}
+                                            </small>
+                                        {% endif %}
                                     </td>
                                     <td>
-                                        <a href="{% url 'suppliers:edit_product' product.id %}" class="btn btn-sm btn-outline-primary">
-                                            <i class="bi bi-pencil"></i>
-                                        </a>
+                                        <div class="btn-group">
+                                            {% if product.status == 'approved' %}
+                                            <a href="{% url 'products:product_detail' product.product.id %}" class="btn btn-sm btn-outline-success me-1" target="_blank" title="View on site">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            {% endif %}
+                                            <a href="{% url 'suppliers:edit_product' product.id %}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            {% if product.status == 'rejected' %}
+                                            <a href="{% url 'suppliers:edit_product' product.id %}" class="btn btn-sm btn-outline-warning" title="Edit and resubmit">
+                                                <i class="bi bi-arrow-repeat"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
                                     </td>
                                 </tr>
                                 {% empty %}
@@ -151,15 +238,31 @@
         
         <!-- Right Sidebar -->
         <div class="col-lg-4">
-            <!-- Balance Card -->
+            <!-- Quick Actions Card -->
             <div class="card border-0 shadow-sm rounded-4 mb-4">
-                <div class="card-body p-4 text-center">
-                    <h6 class="text-muted mb-2">Available Balance</h6>
-                    <h2 class="fw-bold text-success mb-3">${{ balance|floatformat:2|default:"0.00" }}</h2>
-                    <a href="{% url 'suppliers:withdrawal_request' %}" class="btn btn-outline-success rounded-pill w-100">
-                        <i class="bi bi-cash-stack me-2"></i>Request Withdrawal
-                    </a>
-                    <small class="text-muted d-block mt-2">Minimum withdrawal: $10.00</small>
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-lightning-charge me-2"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'suppliers:add_product' %}" class="btn btn-success">
+                            <i class="bi bi-plus-circle me-2"></i>Add New Product
+                        </a>
+                        <a href="{% url 'suppliers:products' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-box me-2"></i>Manage Products
+                        </a>
+                        <a href="{% url 'suppliers:orders' %}" class="btn btn-outline-info">
+                            <i class="bi bi-truck me-2"></i>View Orders
+                        </a>
+                        {% if balance > 10 %}
+                        <a href="{% url 'suppliers:withdrawal_request' %}" class="btn btn-outline-warning">
+                            <i class="bi bi-cash-stack me-2"></i>Request Withdrawal
+                        </a>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
             
@@ -194,14 +297,17 @@
             
             <!-- Notifications -->
             <div class="card border-0 shadow-sm rounded-4">
-                <div class="card-header bg-white border-0 pt-4 px-4">
+                <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
                     <h5 class="mb-0 fw-bold">
                         <i class="bi bi-bell me-2"></i>
                         Notifications
                         {% if notifications %}<span class="badge bg-danger ms-2">{{ notifications|length }}</span>{% endif %}
                     </h5>
+                    <button class="btn btn-sm btn-link text-muted" onclick="location.reload()">
+                        <i class="bi bi-arrow-repeat"></i>
+                    </button>
                 </div>
-                <div class="card-body p-4">
+                <div class="card-body p-4" style="max-height: 300px; overflow-y: auto;">
                     {% for notification in notifications %}
                     <div class="notification-item mb-3 pb-3 border-bottom" data-id="{{ notification.id }}">
                         <p class="mb-1 fw-semibold">{{ notification.title }}</p>
@@ -237,6 +343,16 @@ document.querySelectorAll('.mark-read').forEach(btn => {
         .then(data => {
             if (data.status === 'success') {
                 this.closest('.notification-item').remove();
+                // Update badge count
+                const badge = document.querySelector('.badge.bg-danger');
+                if (badge) {
+                    const newCount = parseInt(badge.textContent) - 1;
+                    if (newCount > 0) {
+                        badge.textContent = newCount;
+                    } else {
+                        badge.remove();
+                    }
+                }
             }
         });
     });
