@@ -1,10 +1,29 @@
 from django.db import models
 from django.utils.text import slugify
 from django.contrib.auth.models import User
+import os
+from django.core.exceptions import ValidationError
+
 
 def product_image_upload_to(instance, filename):
-    """Generate unique file path for product image uploads."""
-    return f"products/{instance.category.name}/{filename}"
+    """
+    Generate unique file path for product image uploads.
+    Organizes images by category name.
+    """
+    # Get file extension
+    ext = filename.split('.')[-1].lower()
+    # Create new filename with product slug
+    new_filename = f"{instance.slug}.{ext}" if instance.slug else f"{instance.name}.{ext}"
+    # Return path: products/category_name/product_name.jpg
+    return f"products/{instance.category.name.replace(' ', '_')}/{new_filename}"
+
+
+def validate_image_file(value):
+    """Validate that uploaded file is an image"""
+    valid_extensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp']
+    ext = os.path.splitext(value.name)[1].lower()
+    if ext not in valid_extensions:
+        raise ValidationError(f'Unsupported file extension. Allowed: {", ".join(valid_extensions)}')
 
 
 # ========================
@@ -15,6 +34,14 @@ class Category(models.Model):
     slug = models.SlugField(max_length=120, unique=True, blank=True)
     description = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    
+    # Optional: Add category image
+    category_image = models.ImageField(
+        upload_to='categories/', 
+        blank=True, 
+        null=True,
+        help_text="Category image for display"
+    )
 
     class Meta:
         ordering = ['name']
@@ -30,7 +57,7 @@ class Category(models.Model):
 
 
 # ========================
-# PRODUCT MODEL
+# PRODUCT MODEL (UPDATED)
 # ========================
 class Product(models.Model):
     category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='products')
@@ -39,7 +66,24 @@ class Product(models.Model):
     description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     stock = models.PositiveIntegerField(default=0)
-    image_url = models.URLField(max_length=500, blank=True, null=True, help_text="Paste the image URL here.")
+    
+    # ✅ CHANGED: From URLField to ImageField
+    image = models.ImageField(
+        upload_to=product_image_upload_to,
+        blank=True,
+        null=True,
+        validators=[validate_image_file],
+        help_text="Upload product image (JPG, PNG, GIF, WEBP)"
+    )
+    
+    # Keep image_url for backward compatibility (optional)
+    image_url = models.URLField(
+        max_length=500, 
+        blank=True, 
+        null=True, 
+        help_text="Paste the image URL here (optional, if no image uploaded)"
+    )
+    
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -52,6 +96,12 @@ class Product(models.Model):
         if not self.slug:
             self.slug = slugify(self.name)
         super().save(*args, **kwargs)
+
+    def get_image_url(self):
+        """Helper method to get the image URL (uploaded image or URL fallback)"""
+        if self.image and self.image.url:
+            return self.image.url
+        return self.image_url or None
 
     def __str__(self):
         return f"{self.name} ({self.category.name})"

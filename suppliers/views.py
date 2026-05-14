@@ -16,6 +16,8 @@ from .forms import (
     SupplierApplicationForm, SupplierProductForm, WithdrawalRequestForm
 )
 from products.models import Product, Category
+import os
+from django.conf import settings
 
 
 def check_supplier_access(view_func):
@@ -51,24 +53,46 @@ def apply_for_supplier(request):
     if request.method == 'POST':
         form = SupplierApplicationForm(request.POST, request.FILES)
         if form.is_valid():
-            supplier = form.save(commit=False)
-            supplier.user = request.user
-            supplier.status = 'pending'
-            supplier.save()
-            
-            # Create notification
-            SupplierNotification.objects.create(
-                supplier=supplier,
-                title="Application Submitted",
-                message="Your supplier application has been submitted successfully. We'll review it within 2-3 business days.",
-                link="/suppliers/application-status/"
-            )
-            
-            messages.success(
-                request, 
-                "Your application has been submitted successfully! We'll review it shortly."
-            )
-            return redirect('suppliers:application_status')
+            try:
+                # Create supplier but don't save yet
+                supplier = form.save(commit=False)
+                supplier.user = request.user
+                supplier.status = 'pending'
+                
+                # ✅ Save the supplier first (this will handle the files)
+                supplier.save()
+                
+                # ✅ Explicitly save the many-to-many or file fields if needed
+                # The form's save() should have handled files, but let's ensure
+                if 'business_license' in request.FILES:
+                    supplier.business_license = request.FILES['business_license']
+                if 'id_document' in request.FILES:
+                    supplier.id_document = request.FILES['id_document']
+                
+                # ✅ Save again to ensure files are attached
+                supplier.save()
+                
+                # Create notification
+                SupplierNotification.objects.create(
+                    supplier=supplier,
+                    title="Application Submitted",
+                    message="Your supplier application has been submitted successfully. We'll review it within 2-3 business days.",
+                    link="/suppliers/application-status/"
+                )
+                
+                messages.success(
+                    request, 
+                    "Your application has been submitted successfully! We'll review it shortly."
+                )
+                return redirect('suppliers:application_status')
+                
+            except Exception as e:
+                messages.error(request, f"Error submitting application: {str(e)}")
+        else:
+            # Display form errors
+            for field, errors in form.errors.items():
+                for error in errors:
+                    messages.error(request, f"{field}: {error}")
     else:
         form = SupplierApplicationForm()
     
@@ -212,6 +236,7 @@ def add_product(request):
                         description=form.cleaned_data['description'],
                         price=form.cleaned_data['price'],
                         stock=form.cleaned_data['stock'],
+                        image=request.FILES.get('image'),  # ✅ Add image upload
                         image_url=form.cleaned_data.get('image_url'),
                         created_by=request.user,
                         is_available=False,
@@ -266,7 +291,12 @@ def edit_product(request, product_id):
             product.description = form.cleaned_data['description']
             product.price = form.cleaned_data['price']
             product.stock = form.cleaned_data['stock']
+            
+            # Handle image update
+            if 'image' in request.FILES:
+                product.image = request.FILES['image']
             product.image_url = form.cleaned_data.get('image_url')
+            
             product.save()
             
             # Update supplier product
@@ -292,6 +322,7 @@ def edit_product(request, product_id):
     return render(request, 'suppliers/edit_product.html', {'form': form, 'product': supplier_product})
 
 
+# The rest of your views remain the same...
 @login_required
 @check_supplier_access
 def supplier_orders(request):

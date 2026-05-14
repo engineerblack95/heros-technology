@@ -3,13 +3,14 @@ from django import forms
 from .models import (
     SupplierProfile, 
     SupplierProduct, 
-    SupplierWithdrawal  # ✅ Add this import
+    SupplierWithdrawal
 )
 from products.models import Category
+import os
 
 
 class SupplierApplicationForm(forms.ModelForm):
-    """Form for supplier application"""
+    """Form for supplier application with file validation"""
     
     confirm_terms = forms.BooleanField(
         required=True,
@@ -41,6 +42,36 @@ class SupplierApplicationForm(forms.ModelForm):
         if SupplierProfile.objects.filter(business_name__iexact=business_name).exists():
             raise forms.ValidationError("This business name is already registered.")
         return business_name
+    
+    def clean_business_license(self):
+        """Validate business license file"""
+        file = self.cleaned_data.get('business_license')
+        if file:
+            # Check file size (max 5MB)
+            if file.size > 5 * 1024 * 1024:
+                raise forms.ValidationError("File size cannot exceed 5MB.")
+            
+            # Check file extension
+            ext = os.path.splitext(file.name)[1].lower()
+            valid_extensions = ['.pdf', '.jpg', '.jpeg', '.png', '.gif', '.doc', '.docx']
+            if ext not in valid_extensions:
+                raise forms.ValidationError(f"Unsupported file type. Allowed: {', '.join(valid_extensions)}")
+        return file
+    
+    def clean_id_document(self):
+        """Validate ID document file"""
+        file = self.cleaned_data.get('id_document')
+        if file:
+            # Check file size (max 5MB)
+            if file.size > 5 * 1024 * 1024:
+                raise forms.ValidationError("File size cannot exceed 5MB.")
+            
+            # Check file extension
+            ext = os.path.splitext(file.name)[1].lower()
+            valid_extensions = ['.pdf', '.jpg', '.jpeg', '.png', '.gif', '.pdf']
+            if ext not in valid_extensions:
+                raise forms.ValidationError(f"Unsupported file type. Allowed: {', '.join(valid_extensions)}")
+        return file
 
 
 class SupplierProductForm(forms.ModelForm):
@@ -57,6 +88,11 @@ class SupplierProductForm(forms.ModelForm):
     )
     description = forms.CharField(
         widget=forms.Textarea(attrs={'rows': 5, 'class': 'form-control'})
+    )
+    image = forms.ImageField(
+        required=False,
+        widget=forms.FileInput(attrs={'class': 'form-control'}),
+        help_text="Upload product image (JPG, PNG, GIF - max 5MB)"
     )
     image_url = forms.URLField(
         required=False,
@@ -81,6 +117,21 @@ class SupplierProductForm(forms.ModelForm):
         if price <= 0:
             raise forms.ValidationError("Price must be greater than 0.")
         return price
+    
+    def clean_image(self):
+        """Validate product image file"""
+        image = self.cleaned_data.get('image')
+        if image:
+            # Check file size (max 5MB)
+            if image.size > 5 * 1024 * 1024:
+                raise forms.ValidationError("Image size cannot exceed 5MB.")
+            
+            # Check file extension
+            ext = os.path.splitext(image.name)[1].lower()
+            valid_extensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp']
+            if ext not in valid_extensions:
+                raise forms.ValidationError(f"Unsupported image type. Allowed: {', '.join(valid_extensions)}")
+        return image
 
 
 class WithdrawalRequestForm(forms.ModelForm):

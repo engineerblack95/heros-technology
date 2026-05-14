@@ -1,35 +1,61 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}Search Results{% endblock %}
+
+{% block title %}Search Results - {{ query }}{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-  <h4>Search Results for "<span class="text-success">{{ query }}</span>"</h4>
-  <hr>
+  <div class="mb-4">
+    <h4>Search Results for "<span class="text-success">{{ query }}</span>"</h4>
+    <p class="text-muted">Found <strong>{{ product_count }}</strong> product(s) matching your search</p>
+    <hr>
+  </div>
 
   {% if products %}
-    <div class="row">
+    <div class="row g-4">
       {% for product in products %}
-        <div class="col-md-4 mb-4">
-          <div class="card product-card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="col-md-4 col-lg-3">
+          <div class="card product-card border-0 shadow-sm rounded-4 overflow-hidden h-100">
             
-            <!-- 🖼️ Product Image -->
-            {% if product.image %}
-              <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height:220px; object-fit:cover;">
-            {% else %}
-              <img src="{% static 'images/no-image.png' %}" class="card-img-top" alt="No image available" style="height:220px; object-fit:cover;">
-            {% endif %}
+            <!-- 🖼️ Product Image - UPDATED to support both uploaded and URL images -->
+            <div class="position-relative">
+              {% if product.image %}
+                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height:220px; width:100%; object-fit:cover;">
+              {% elif product.image_url %}
+                <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}" style="height:220px; width:100%; object-fit:cover;">
+              {% else %}
+                <img src="{% static 'images/no-image.png' %}" class="card-img-top" alt="No image available" style="height:220px; width:100%; object-fit:cover;">
+              {% endif %}
+              
+              <!-- 💰 Price Badge -->
+              <span class="badge bg-success position-absolute top-0 end-0 m-2 px-3 py-2 shadow-sm">
+                ${{ product.price }}
+              </span>
+              
+              <!-- ✅ Supplier Badge (if product is from a supplier) -->
+              {% if product.supplier_product %}
+              <span class="badge bg-info position-absolute bottom-0 start-0 m-2 px-2 py-1 shadow-sm" style="font-size: 0.7rem;">
+                <i class="bi bi-shop me-1"></i>Supplier
+              </span>
+              {% endif %}
+            </div>
 
             <!-- 🧾 Product Details -->
             <div class="card-body text-center d-flex flex-column justify-content-between">
               <div>
-                <h5 class="fw-semibold text-truncate mb-1">{{ product.name }}</h5>
+                <h6 class="fw-semibold text-truncate mb-1">{{ product.name }}</h6>
                 <p class="text-muted small mb-2">{{ product.category.name }}</p>
               </div>
-              <p class="fw-bold text-success mb-2">${{ product.price }}</p>
+              
+              <!-- Stock Status -->
+              {% if product.stock > 0 %}
+                <small class="text-success mb-2">✓ In Stock</small>
+              {% else %}
+                <small class="text-danger mb-2">✗ Out of Stock</small>
+              {% endif %}
               
               <!-- 🔗 View Details -->
-              <a href="{% url 'products:product_detail' product.id %}" class="btn btn-sm btn-outline-success rounded-pill w-100 fw-semibold">
+              <a href="{% url 'products:product_detail' product.id %}" class="btn btn-sm btn-outline-success rounded-pill w-100 fw-semibold mt-2">
                 🛒 View Details
               </a>
             </div>
@@ -37,15 +63,50 @@
         </div>
       {% endfor %}
     </div>
+    
+    <!-- Pagination (if needed) -->
+    {% if products.has_other_pages %}
+    <nav class="mt-5">
+      <ul class="pagination justify-content-center">
+        {% if products.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?q={{ query }}&page={{ products.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}">
+              <i class="bi bi-chevron-left"></i> Previous
+            </a>
+          </li>
+        {% endif %}
+        
+        {% for num in products.paginator.page_range %}
+          {% if products.number == num %}
+            <li class="page-item active"><a class="page-link" href="#">{{ num }}</a></li>
+          {% else %}
+            <li class="page-item">
+              <a class="page-link" href="?q={{ query }}&page={{ num }}{% if selected_category %}&category={{ selected_category }}{% endif %}">{{ num }}</a>
+            </li>
+          {% endif %}
+        {% endfor %}
+        
+        {% if products.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?q={{ query }}&page={{ products.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}">
+              Next <i class="bi bi-chevron-right"></i>
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+    
   {% else %}
-    <div class="alert alert-warning text-center py-5">
-      <i class="bi bi-emoji-frown text-secondary" style="font-size:2rem;"></i>
-      <p class="mt-2 fs-5 text-muted">No products found matching your search.</p>
+    <div class="alert alert-info text-center py-5">
+      <i class="bi bi-emoji-frown text-secondary" style="font-size: 3rem;"></i>
+      <p class="mt-3 fs-5 text-muted">No products found matching "{{ query }}".</p>
+      <p class="text-muted">Try searching with different keywords or browse our <a href="{% url 'products:home' %}" class="text-success">All Products</a></p>
     </div>
   {% endif %}
 </div>
 
-<!-- 🌟 Optional Styles -->
+<!-- 🌟 Styles -->
 <style>
   .product-card {
     transition: all 0.35s ease;
@@ -54,6 +115,21 @@
   .product-card:hover {
     transform: translateY(-8px);
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+  }
+  
+  .badge {
+    font-weight: 500;
+  }
+  
+  .bg-info {
+    background-color: #0dcaf0 !important;
+    color: #000 !important;
+  }
+  
+  @media (max-width: 768px) {
+    .product-card img {
+      height: 180px !important;
+    }
   }
 </style>
 {% endblock %}

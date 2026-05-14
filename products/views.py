@@ -39,6 +39,10 @@ def home(request):
             Q(name__icontains=query) | Q(description__icontains=query)
         )
 
+    # Add image URL helper to each product
+    for product in products:
+        product.display_image = product.get_image_url()
+
     context = {
         'products': products,
         'categories': categories,
@@ -53,6 +57,9 @@ def product_detail(request, id):
     Only shows product if it's a regular product or approved supplier product.
     """
     product = get_object_or_404(Product, id=id, is_available=True)
+    
+    # Add display image to product
+    product.display_image = product.get_image_url()
     
     # ✅ Check if product is from supplier and needs approval
     try:
@@ -112,9 +119,11 @@ def product_detail(request, id):
         try:
             supplier_p = SupplierProduct.objects.get(product=p)
             if supplier_p.status == 'approved':
+                p.display_image = p.get_image_url()
                 filtered_related.append(p)
         except SupplierProduct.DoesNotExist:
             # Regular product - include
+            p.display_image = p.get_image_url()
             filtered_related.append(p)
     
     # Limit to 4 products
@@ -180,6 +189,10 @@ def search(request):
         products = products.filter(
             Q(supplier_product__isnull=True) | Q(id__in=approved_supplier_products)
         ).distinct()
+        
+        # Add display image to each product
+        for product in products:
+            product.display_image = product.get_image_url()
     else:
         products = Product.objects.none()
     
@@ -231,6 +244,14 @@ def supplier_products_preview(request):
         status='rejected'
     ).select_related('supplier', 'product').order_by('-updated_at')[:20]
     
+    # Add display image to each product
+    for product in pending_products:
+        product.display_image = product.product.get_image_url() if product.product else None
+    for product in approved_products:
+        product.display_image = product.product.get_image_url() if product.product else None
+    for product in rejected_products:
+        product.display_image = product.product.get_image_url() if product.product else None
+    
     # Calculate statistics
     total_pending = pending_products.count()
     total_approved = approved_products.count()
@@ -268,6 +289,10 @@ def category_products(request, slug):
     ).filter(
         Q(supplier_product__isnull=True) | Q(id__in=approved_supplier_ids)
     ).distinct()
+    
+    # Add display image to each product
+    for product in products:
+        product.display_image = product.get_image_url()
     
     context = {
         'category': category,

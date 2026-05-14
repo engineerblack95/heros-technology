@@ -44,9 +44,11 @@
         <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex">
           <div class="card border-0 shadow-sm rounded-4 overflow-hidden product-card w-100 position-relative flex-fill">
 
-            <!-- 🖼️ Product Image -->
+            <!-- 🖼️ Product Image - UPDATED to support both uploaded and URL images -->
             <div class="position-relative">
-              {% if product.image_url %}
+              {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="card-img-top product-thumb">
+              {% elif product.image_url %}
                 <img src="{{ product.image_url }}" alt="{{ product.name }}" class="card-img-top product-thumb">
               {% else %}
                 <img src="{% static 'images/no-image.png' %}" alt="No image available" class="card-img-top product-thumb">
